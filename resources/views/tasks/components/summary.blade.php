@@ -14,7 +14,15 @@
                 </svg>
             </div>
         </div>
-        <p class="mt-3 text-xs font-medium text-zinc-500">Seluruh task perusahaan</p>
+        <p class="mt-3 text-xs font-medium text-zinc-500">
+            @if ($activeTab === 'incoming')
+                Tugas masuk untuk Anda
+            @elseif ($activeTab === 'sent')
+                Tugas yang Anda kirim
+            @else
+                Seluruh task perusahaan
+            @endif
+        </p>
     </div>
 
     {{-- To Do --}}

@@ -16,7 +16,6 @@ class Task extends Model
         'title',
         'description',
         'created_by',
-        'assigned_to',
         'group_id',
         'status',
         'priority',
@@ -57,5 +56,48 @@ class Task extends Model
         return $this->due_date !== null
             && $this->due_date->lt(today())
             && ! in_array($this->status, ['completed', 'cancelled']);
+    }
+
+    /**
+     * Otorisasi Edit & Hapus (Opsi 1A):
+     * Hanya Pembuat Task (Pengirim) atau Admin.
+     */
+    public function canBeManagedBy(User $user): bool
+    {
+        return $user->isAdmin() || (int) $this->created_by === (int) $user->id;
+    }
+
+    /**
+     * Otorisasi Ubah Status:
+     * Hanya Penerima Tugas (Assignee) atau Admin.
+     */
+    public function canUpdateStatusBy(User $user): bool
+    {
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        if ($this->relationLoaded('assignees')) {
+            return $this->assignees->contains('id', $user->id);
+        }
+
+        return $this->assignees()->where('users.id', $user->id)->exists();
+    }
+
+    /**
+     * Otorisasi Akses Diskusi & Lampiran:
+     * Hanya Admin, Pembuat Task (Pengirim), atau Penerima Tugas (Assignee).
+     */
+    public function canBeAccessedBy(User $user): bool
+    {
+        if ($user->isAdmin() || (int) $this->created_by === (int) $user->id) {
+            return true;
+        }
+
+        if ($this->relationLoaded('assignees')) {
+            return $this->assignees->contains('id', $user->id);
+        }
+
+        return $this->assignees()->where('users.id', $user->id)->exists();
     }
 }

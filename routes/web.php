@@ -56,8 +56,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    /*Modul task manajement*/    
-    Route::resource('tasks', TaskController::class);
+    /*Modul task manajement*/
+    Route::resource('tasks', TaskController::class)
+        ->only(['index', 'store', 'update', 'destroy']);
     Route::post('/tasks/{task}/comments', [TaskCommentController::class, 'store'])->name('tasks.comments.store');
     Route::get('/tasks/comments/{comment}/attachment', [TaskCommentController::class, 'attachment'])->name('tasks.comments.attachment');
     Route::delete('/tasks/comments/{comment}', [TaskCommentController::class, 'destroy'])->name('tasks.comments.destroy');
