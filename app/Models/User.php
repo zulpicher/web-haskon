@@ -55,11 +55,6 @@ class User extends Authenticatable
         return $this->hasMany(Task::class, 'created_by');
     }
 
-    public function assignedTasks(): HasMany
-    {
-        return $this->hasMany(Task::class, 'assigned_to');
-    }
-
     public function taskComments(): HasMany
     {
         return $this->hasMany(TaskComment::class);
@@ -69,7 +64,7 @@ class User extends Authenticatable
     {
         return $this->role === 'admin';
     }
-    
+
     public function isFinance(): bool
     {
         return $this->groups()
