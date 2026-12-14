@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\TaskRequest;
 use App\Models\Group;
 use App\Models\Task;
+use App\Models\User;
+use App\Notifications\TaskActivityNotification;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
@@ -31,7 +33,6 @@ class TaskController extends Controller
             } elseif ($activeTab === 'sent') {
                 $q->where('created_by', $user->id);
             }
-            // Jika 'all' (hanya Admin yang bisa masuk sini), tidak dibatasi user
         };
 
         // Hitung badge jumlah di masing-masing tab
@@ -69,6 +70,12 @@ class TaskController extends Controller
             $query->where('group_id', $request->group_id);
         }
 
+        if ($request->boolean('overdue')) {
+            $query->whereNotNull('due_date')
+                ->whereDate('due_date', '<', today())
+                ->whereNotIn('status', ['completed', 'cancelled']);
+        }
+
         $tasks = $query
             ->orderByRaw("FIELD(status, 'in_progress', 'todo', 'completed', 'cancelled')")
             ->orderByRaw("FIELD(priority, 'urgent', 'high', 'medium', 'low')")
@@ -78,7 +85,7 @@ class TaskController extends Controller
 
         $groups = Group::with('users:id,name')->orderBy('name')->get();
 
-        // Summary mengikuti scope tab aktif (agar user biasa hanya melihat metriknya sendiri)
+        // Summary mengikuti scope tab aktif
         $summaryBase = Task::query();
         $applyTabScope($summaryBase);
 
@@ -129,7 +136,22 @@ class TaskController extends Controller
 
         $task->assignees()->sync($assignedUserIds);
 
-        // Jika user menugaskan orang lain (bukan dirinya), arahkan ke tab 'sent' agar task barunya terlihat
+        // Kirim In-App Notification ke penerima tugas (kecuali pembuat sendiri)
+        $newAssignees = User::whereIn('id', $assignedUserIds)
+            ->where('id', '!=', $user->id)
+            ->get();
+
+        foreach ($newAssignees as $assignee) {
+            $assignee->notify(new TaskActivityNotification(
+                task: $task,
+                type: 'assigned',
+                title: 'Tugas Baru Masuk',
+                message: "{$user->name} menugaskan Anda pada \"{$task->title}\".",
+                actorName: $user->name,
+                targetTab: 'incoming',
+            ));
+        }
+
         $redirectTab = $user->isAdmin()
             ? 'all'
             : ($assignedUserIds->contains($user->id) ? 'incoming' : 'sent');
@@ -141,8 +163,10 @@ class TaskController extends Controller
 
     public function update(TaskRequest $request, Task $task)
     {
+        $actor = $request->user();
+
         abort_unless(
-            $task->canBeManagedBy($request->user()),
+            $task->canBeManagedBy($actor),
             403,
             'Hanya pembuat task atau Admin yang dapat mengedit task ini.'
         );
@@ -169,7 +193,26 @@ class TaskController extends Controller
             'completed_at' => $completedAt,
         ]);
 
-        $task->assignees()->sync($assignedUserIds);
+        $syncResult = $task->assignees()->sync($assignedUserIds);
+
+        // Kirim notifikasi hanya kepada user yang baru ditambahkan ke task ini
+        $newlyAttachedIds = collect($syncResult['attached'] ?? [])
+            ->filter(fn ($id) => (int) $id !== (int) $actor->id);
+
+        if ($newlyAttachedIds->isNotEmpty()) {
+            $newUsers = User::whereIn('id', $newlyAttachedIds)->get();
+
+            foreach ($newUsers as $assignee) {
+                $assignee->notify(new TaskActivityNotification(
+                    task: $task,
+                    type: 'assigned',
+                    title: 'Tugas Baru Masuk',
+                    message: "{$actor->name} menambahkan Anda ke task \"{$task->title}\".",
+                    actorName: $actor->name,
+                    targetTab: 'incoming',
+                ));
+            }
+        }
 
         return redirect()
             ->back()
@@ -201,21 +244,22 @@ class TaskController extends Controller
 
         $validated = $request->validate([
             'status' => 'required|in:todo,in_progress,completed,cancelled',
+            'completion_note' => 'nullable|string|max:2000',
         ]);
 
-        $completedAt = $validated['status'] === 'completed' ? now() : null;
+        $isFinishing = in_array($validated['status'], ['completed', 'cancelled'], true);
 
         $task->update([
             'status' => $validated['status'],
-            'completed_at' => $completedAt,
+            'completed_at' => $validated['status'] === 'completed' ? now() : null,
+            'completion_note' => $isFinishing
+                ? ($validated['completion_note'] ?? $task->completion_note)
+                : null,
         ]);
 
         return redirect()->back()->with('success', 'Status task berhasil diperbarui.');
     }
 
-    /**
-     * Pastikan seluruh assignee merupakan anggota dari group yang dipilih.
-     */
     private function validateGroupAssignees(int $groupId, array $assignedTo)
     {
         $group = Group::with('users:id')->findOrFail($groupId);

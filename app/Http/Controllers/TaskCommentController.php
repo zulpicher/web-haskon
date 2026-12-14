@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Task;
 use App\Models\TaskComment;
+use App\Notifications\TaskActivityNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -11,9 +12,10 @@ class TaskCommentController extends Controller
 {
     public function store(Request $request, Task $task)
     {
-        // Otorisasi: Hanya Admin, Pengirim, atau Penerima Task yang boleh berkomentar
+        $actor = $request->user();
+
         abort_unless(
-            $task->canBeAccessedBy($request->user()),
+            $task->canBeAccessedBy($actor),
             403,
             'Anda tidak memiliki izin untuk berkomentar pada task ini.'
         );
@@ -46,7 +48,6 @@ class TaskCommentController extends Controller
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
 
-            // Simpan ke disk 'local' (privat) agar tidak bisa diakses langsung lewat /storage/...
             $attachmentPath = $file->store('task-comments', 'local');
             $attachmentName = $file->getClientOriginalName();
             $attachmentMime = $file->getMimeType();
@@ -55,13 +56,41 @@ class TaskCommentController extends Controller
 
         TaskComment::create([
             'task_id' => $task->id,
-            'user_id' => $request->user()->id,
+            'user_id' => $actor->id,
             'comment' => $validated['comment'],
+            'is_system' => false,
             'attachment_path' => $attachmentPath,
             'attachment_name' => $attachmentName,
             'attachment_mime' => $attachmentMime,
             'attachment_size' => $attachmentSize,
         ]);
+
+        // Kirim In-App Notification ke pihak yang terlibat di task ini
+        $task->loadMissing(['creator', 'assignees']);
+
+        if ($task->creator && (int) $task->creator->id !== (int) $actor->id) {
+            $task->creator->notify(new TaskActivityNotification(
+                task: $task,
+                type: 'commented',
+                title: 'Diskusi Baru pada Task',
+                message: "{$actor->name} mengirim komentar pada \"{$task->title}\".",
+                actorName: $actor->name,
+                targetTab: 'sent',
+            ));
+        }
+
+        foreach ($task->assignees as $assignee) {
+            if ((int) $assignee->id !== (int) $actor->id && (int) $assignee->id !== (int) $task->created_by) {
+                $assignee->notify(new TaskActivityNotification(
+                    task: $task,
+                    type: 'commented',
+                    title: 'Diskusi Baru pada Task',
+                    message: "{$actor->name} mengirim komentar pada \"{$task->title}\".",
+                    actorName: $actor->name,
+                    targetTab: 'incoming',
+                ));
+            }
+        }
 
         return redirect()
             ->back()
@@ -72,7 +101,6 @@ class TaskCommentController extends Controller
     {
         $task = $comment->task;
 
-        // Pastikan task induk masih ada (belum di-soft-delete) dan user berhak mengaksesnya
         abort_if(! $task, 404, 'Task tidak ditemukan.');
 
         abort_unless(
@@ -97,7 +125,6 @@ class TaskCommentController extends Controller
 
         $filePath = Storage::disk($disk)->path($comment->attachment_path);
 
-        // Jika diminta untuk preview gambar di modal (?inline=1) dan bertipe image/*
         if (
             $request->boolean('inline')
             && $comment->attachment_mime
@@ -116,12 +143,17 @@ class TaskCommentController extends Controller
 
     public function destroy(Request $request, TaskComment $comment)
     {
+        abort_if(
+            $comment->is_system,
+            403,
+            'Catatan aktivitas sistem tidak dapat dihapus.'
+        );
+
         $user = $request->user();
         $task = $comment->task;
 
         abort_if(! $task, 404, 'Task tidak ditemukan.');
 
-        // Harus terlibat di task tersebut DAN merupakan pembuat komentar (atau Admin)
         abort_unless(
             $user->isAdmin()
                 || ($task->canBeAccessedBy($user) && (int) $comment->user_id === (int) $user->id),
@@ -143,9 +175,6 @@ class TaskCommentController extends Controller
             ->with('success', 'Komentar berhasil dihapus.');
     }
 
-    /**
-     * Cek lokasi file di disk 'local' (baru/privat) atau 'public' (legacy).
-     */
     private function resolveAttachmentDisk(string $path): ?string
     {
         if (Storage::disk('local')->exists($path)) {

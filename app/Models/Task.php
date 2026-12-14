@@ -21,6 +21,7 @@ class Task extends Model
         'priority',
         'due_date',
         'completed_at',
+        'completion_note',
     ];
 
     protected $casts = [
