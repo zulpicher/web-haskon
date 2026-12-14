@@ -28,7 +28,7 @@
     <div x-data="taskManager(@js($groups))" @open-add-modal.window="openAdd()" @keydown.escape.window="closeModal()">
         <div class="py-4">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                
+
                 @if ($overdueTasks > 0)
                     <div class="mb-6 flex items-start gap-3 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-xl shadow-xs">
                         <div class="p-1 rounded-lg bg-red-100 text-red-700 flex-shrink-0">
@@ -48,6 +48,17 @@
                     </div>
                 @endif
 
+                @if ($errors->any())
+                    <div class="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 shadow-xs">
+                        <p class="font-bold text-rose-900 mb-1">Terjadi kesalahan input:</p>
+                        <ul class="list-disc pl-5 space-y-0.5 text-xs">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 @include('tasks.components.summary')
                 @include('tasks.components.task-table')
 
@@ -57,6 +68,8 @@
         @include('tasks.components.modals.add')
         @include('tasks.components.modals.edit')
         @include('tasks.components.modals.detail')
+        @include('tasks.components.modals.comments')
+        @include('tasks.components.modals.status-note')
         @include('tasks.components.modals.delete')
 
     </div>
