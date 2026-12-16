@@ -1,10 +1,10 @@
 <section>
     <header>
-        <h2 class="text-base font-bold text-zinc-900">
+        <h2 class="text-base font-bold text-slate-900">
             {{ __('Perbarui Password') }}
         </h2>
 
-        <p class="mt-1 text-xs text-zinc-500">
+        <p class="mt-1 text-xs text-slate-500">
             {{ __('Pastikan akun Anda menggunakan kombinasi kata sandi yang panjang dan acak demi keamanan akun.') }}
         </p>
     </header>

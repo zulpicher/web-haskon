@@ -1,6 +1,7 @@
 <x-guest-layout>
     <div class="mb-6">
-        <h1 class="text-xl font-bold text-zinc-900">LOGIN</h1>
+        <h1 class="text-xl font-bold text-slate-900">LOGIN</h1>
+        <p class="text-xs text-slate-500 mt-1">Masuk ke portal operasional internal PT HASKON CITRA PERDANA.</p>
     </div>
 
     <!-- Session Status -->
@@ -29,7 +30,7 @@
             <div class="flex items-center justify-between">
                 <x-input-label for="password" :value="__('Password')" />
                 @if (Route::has('password.request'))
-                    <a class="text-xs font-semibold text-zinc-600 hover:text-amber-600 transition" href="{{ route('password.request') }}">
+                    <a class="text-xs font-semibold text-blue-600 hover:text-blue-700 transition" href="{{ route('password.request') }}">
                         {{ __('Lupa password?') }}
                     </a>
                 @endif
@@ -50,9 +51,9 @@
         <div class="flex items-center justify-between pt-1">
             <label for="remember_me" class="inline-flex items-center cursor-pointer">
                 <input id="remember_me" type="checkbox"
-                    class="rounded-md border-zinc-300 text-zinc-900 shadow-xs focus:ring-amber-400 focus:ring-offset-0 h-4 w-4"
+                    class="rounded-md border-slate-300 text-blue-600 shadow-2xs focus:ring-blue-500 focus:ring-offset-0 h-4 w-4"
                     name="remember">
-                <span class="ms-2 text-xs font-medium text-zinc-600">{{ __('Ingat saya') }}</span>
+                <span class="ms-2 text-xs font-medium text-slate-600">{{ __('Ingat saya') }}</span>
             </label>
         </div>
 
@@ -63,10 +64,10 @@
         </div>
 
         @if (Route::has('register'))
-            <div class="pt-4 border-t border-zinc-100 text-center">
-                <p class="text-xs text-zinc-500">
+            <div class="pt-4 border-t border-slate-100 text-center">
+                <p class="text-xs text-slate-500">
                     Belum memiliki akun?
-                    <a href="{{ route('register') }}" class="font-bold text-zinc-900 hover:text-amber-600 transition">
+                    <a href="{{ route('register') }}" class="font-bold text-blue-600 hover:text-blue-700 transition">
                         Daftar akun baru
                     </a>
                 </p>

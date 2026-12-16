@@ -1,10 +1,10 @@
 <section>
     <header>
-        <h2 class="text-base font-bold text-zinc-900">
+        <h2 class="text-base font-bold text-slate-900">
             {{ __('Informasi Profil') }}
         </h2>
 
-        <p class="mt-1 text-xs text-zinc-500">
+        <p class="mt-1 text-xs text-slate-500">
             {{ __("Perbarui nama lengkap dan alamat email akun Anda.") }}
         </p>
     </header>
@@ -30,10 +30,10 @@
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
                 <div>
-                    <p class="text-xs mt-2 text-zinc-700">
+                    <p class="text-xs mt-2 text-slate-700">
                         {{ __('Alamat email Anda belum terverifikasi.') }}
 
-                        <button form="send-verification" class="underline text-xs text-amber-600 hover:text-amber-700 font-semibold rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500">
+                        <button form="send-verification" class="underline text-xs text-blue-600 hover:text-blue-700 font-semibold rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
                             {{ __('Klik di sini untuk mengirim ulang email verifikasi.') }}
                         </button>
                     </p>

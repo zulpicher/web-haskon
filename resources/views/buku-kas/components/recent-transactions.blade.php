@@ -2,21 +2,21 @@
 {{-- TRANSAKSI TERBARU --}}
 {{-- ================================================= --}}
 
-<div class="haskon-card bg-white border border-zinc-200 overflow-hidden">
+<div class="haskon-card bg-white border border-slate-200/90 overflow-hidden">
     {{-- Header Card --}}
-    <div class="border-b border-zinc-200 bg-white px-5 py-4">
+    <div class="border-b border-slate-200/80 bg-white px-5 py-4">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-lg bg-zinc-900 text-white flex items-center justify-center shadow-xs flex-shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shadow-2xs flex-shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
                     </svg>
                 </div>
                 <div>
-                    <h3 class="text-base font-bold text-zinc-900 tracking-tight">
+                    <h3 class="text-base font-bold text-slate-900 tracking-tight">
                         Transaksi Terbaru
                     </h3>
-                    <p class="text-xs text-zinc-500">
+                    <p class="text-xs text-slate-500">
                         Lima transaksi terakhir pada buku kas
                     </p>
                 </div>
@@ -25,7 +25,7 @@
             <button
                 type="button"
                 @click="openHistory()"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-100 hover:bg-zinc-900 hover:text-white text-zinc-800 border border-zinc-200 transition duration-150"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-blue-50/90 hover:bg-blue-600 hover:text-white text-blue-700 border border-blue-200/80 transition duration-150 cursor-pointer"
             >
                 Lihat Semua
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -37,66 +37,55 @@
 
     @if ($recentTransactions->count() > 0)
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-zinc-200">
-                <thead class="bg-zinc-900 text-zinc-200">
+            <table class="min-w-full divide-y divide-slate-200/80">
+                <thead class="bg-slate-50/90">
                     <tr>
-                        <th class="px-5 py-3 text-left text-xs font-bold uppercase tracking-wider text-zinc-300">
+                        <th class="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
                             Tanggal
                         </th>
-                        <th class="px-5 py-3 text-left text-xs font-bold uppercase tracking-wider text-zinc-300">
+                        <th class="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
                             Keterangan
                         </th>
-                        <th class="px-5 py-3 text-left text-xs font-bold uppercase tracking-wider text-zinc-300">
+                        <th class="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
                             Jenis
                         </th>
-                        <th class="px-5 py-3 text-right text-xs font-bold uppercase tracking-wider text-zinc-300">
+                        <th class="px-5 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500">
                             Jumlah
                         </th>
-                        <th class="px-5 py-3 text-right text-xs font-bold uppercase tracking-wider text-zinc-300">
+                        <th class="px-5 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500">
                             Aksi
                         </th>
                     </tr>
                 </thead>
 
-                <tbody class="divide-y divide-zinc-200 bg-white">
+                <tbody class="divide-y divide-slate-100 bg-white">
                     @foreach ($recentTransactions as $transaction)
                         @php
                             $transactionData = [
                                 'id' => $transaction->id,
-
                                 'date' => $transaction->transaction_date->format('Y-m-d'),
-
                                 'dateFormatted' => $transaction->transaction_date->format('d/m/Y'),
-
                                 'type' => $transaction->type,
-
                                 'typeLabel' => $transaction->type === 'income'
                                     ? 'Pemasukan'
                                     : 'Pengeluaran',
-
                                 'description' => $transaction->description,
-
                                 'amount' => (string) $transaction->amount,
-
                                 'amountFormatted' => 'Rp' . number_format($transaction->amount, 0, ',', '.'),
-
                                 'created' => $transaction->created_at->format('d/m/Y H:i'),
-
                                 'updated' => $transaction->updated_at->format('d/m/Y H:i'),
-
-                                // URL untuk hapus
                                 'deleteUrl' => route('buku-kas.transactions.destroy', $transaction),
                             ];
                         @endphp
 
-                        <tr class="transition hover:bg-zinc-50/80">
+                        <tr class="transition hover:bg-blue-50/30">
                             {{-- Tanggal --}}
-                            <td class="whitespace-nowrap px-5 py-3.5 text-xs font-medium text-zinc-600">
+                            <td class="whitespace-nowrap px-5 py-3.5 text-xs font-medium text-slate-500">
                                 {{ $transaction->transaction_date->format('d/m/Y') }}
                             </td>
 
                             {{-- Keterangan --}}
-                            <td class="px-5 py-3.5 text-sm font-semibold text-zinc-900">
+                            <td class="px-5 py-3.5 text-sm font-semibold text-slate-900">
                                 <div class="max-w-xs truncate">
                                     {{ $transaction->description }}
                                 </div>
@@ -105,12 +94,12 @@
                             {{-- Jenis --}}
                             <td class="whitespace-nowrap px-5 py-3.5">
                                 @if ($transaction->type === 'income')
-                                    <span class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 border border-emerald-200">
+                                    <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200/80">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                         Pemasukan
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700 border border-rose-200">
+                                    <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 border border-rose-200/80">
                                         <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
                                         Pengeluaran
                                     </span>
@@ -130,7 +119,7 @@
                                     <button
                                         type="button"
                                         @click="openDetail(@js($transactionData))"
-                                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-100 text-zinc-700 hover:bg-zinc-900 hover:text-white border border-zinc-200 transition duration-150"
+                                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white text-slate-600 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 border border-slate-200/90 transition duration-150 cursor-pointer"
                                         title="Detail"
                                     >
                                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -143,7 +132,7 @@
                                     <button
                                         type="button"
                                         @click="openEdit(@js($transactionData))"
-                                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-100 text-zinc-700 hover:bg-zinc-900 hover:text-white border border-zinc-200 transition duration-150"
+                                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white text-slate-600 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 border border-slate-200/90 transition duration-150 cursor-pointer"
                                         title="Edit"
                                     >
                                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -156,7 +145,7 @@
                                     <button
                                         type="button"
                                         @click="openDelete(@js($transactionData))"
-                                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white border border-rose-200 transition duration-150"
+                                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white border border-rose-200/90 transition duration-150 cursor-pointer"
                                         title="Hapus"
                                     >
                                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -173,20 +162,20 @@
     @else
         {{-- Empty State --}}
         <div class="px-5 py-12 text-center">
-            <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 border border-zinc-200">
+            <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-600 border border-blue-100">
                 <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14h6m-6-4h6m2 10H7a2 2 0 01-2-2V6a2 2 0 012-2h7l5 5v9a2 2 0 01-2 2z" />
                 </svg>
             </div>
-            <p class="text-sm font-medium text-zinc-600">
+            <p class="text-sm font-medium text-slate-600">
                 Belum ada transaksi.
             </p>
             <button
                 type="button"
                 @click="openAdd()"
-                class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-zinc-900 hover:text-amber-600 transition"
+                class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700 transition cursor-pointer"
             >
-                Tambahkan transaksi pertama →
+                Tambahkan transaksi pertama &rarr;
             </button>
         </div>
     @endif

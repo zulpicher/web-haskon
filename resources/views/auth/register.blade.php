@@ -1,6 +1,7 @@
 <x-guest-layout>
     <div class="mb-6">
-        <h1 class="text-xl font-bold text-zinc-900">DAFTAR AKUN BARU</h1>
+        <h1 class="text-xl font-bold text-slate-900">DAFTAR AKUN BARU</h1>
+        <p class="text-xs text-slate-500 mt-1">Lengkapi informasi berikut untuk membuat akun karyawan baru.</p>
     </div>
 
     <form method="POST" action="{{ route('register') }}" class="space-y-4">
@@ -48,10 +49,10 @@
             </x-primary-button>
         </div>
 
-        <div class="pt-4 border-t border-zinc-100 text-center">
-            <p class="text-xs text-zinc-500">
+        <div class="pt-4 border-t border-slate-100 text-center">
+            <p class="text-xs text-slate-500">
                 Sudah memiliki akun?
-                <a href="{{ route('login') }}" class="font-bold text-zinc-900 hover:text-amber-600 transition">
+                <a href="{{ route('login') }}" class="font-bold text-blue-600 hover:text-blue-700 transition">
                     Masuk di sini
                 </a>
             </p>

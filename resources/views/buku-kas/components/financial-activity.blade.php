@@ -48,33 +48,25 @@
 
     // 3. Kelompokkan Data ke dalam Masing-Masing Kategori
     foreach ($transactions as $t) {
-        
-        // SESUAIKAN NAMA KOLOM JIKA BERBEDA DI DATABASEMU: 
-        // Diasumsikan 'amount' untuk nominal, 'type' untuk tipe pemasukan/pengeluaran
         $amount = (float) $t->amount;
         $isIncome = in_array(strtolower($t->type), ['income', 'pemasukan', 'in']);
-
         $d = $t->created_at;
 
-        // Masuk ke Bulan Ini
         if ($d->month === $now->month && $d->year === $now->year) {
             if ($isIncome) $chartData['monthly']['income'][$d->day] += $amount;
             else $chartData['monthly']['expense'][$d->day] += $amount;
         }
 
-        // Masuk ke Tahun Ini
         if ($d->year === $now->year) {
             if ($isIncome) $chartData['yearly']['income'][$d->month] += $amount;
             else $chartData['yearly']['expense'][$d->month] += $amount;
         }
 
-        // Masuk ke 5 Tahun Terakhir
         if ($d->year >= $now->year - 4) {
             if ($isIncome) $chartData['five_years']['income'][$d->year] += $amount;
             else $chartData['five_years']['expense'][$d->year] += $amount;
         }
 
-        // Masuk ke 10 Tahun Terakhir
         if ($d->year >= $now->year - 9) {
             if ($isIncome) $chartData['ten_years']['income'][$d->year] += $amount;
             else $chartData['ten_years']['expense'][$d->year] += $amount;
@@ -88,32 +80,31 @@
     }
 @endphp
 
-{{-- Load Chart.js CDN (Hanya akan dipanggil satu kali) --}}
 @once
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="[https://cdn.jsdelivr.net/npm/chart.js](https://cdn.jsdelivr.net/npm/chart.js)"></script>
 @endonce
 
-<div x-data="financialLineChart(@js($chartData))" class="haskon-card bg-white border border-zinc-200 overflow-hidden">
-    
+<div x-data="financialLineChart(@js($chartData))" class="haskon-card bg-white border border-slate-200/90 overflow-hidden">
+
     {{-- Header & Dropdown Filter --}}
-    <div class="border-b border-zinc-200 bg-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="border-b border-slate-200/80 bg-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-lg bg-zinc-900 text-white flex items-center justify-center shadow-xs flex-shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shadow-2xs flex-shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
                 </svg>
             </div>
             <div>
-                <h3 class="text-base font-bold text-zinc-900 tracking-tight">Tren Keuangan</h3>
-                <p class="text-xs text-zinc-500">Perbandingan arus kas masuk dan keluar</p>
+                <h3 class="text-base font-bold text-slate-900 tracking-tight">Tren Keuangan</h3>
+                <p class="text-xs text-slate-500">Perbandingan arus kas masuk dan keluar</p>
             </div>
         </div>
 
         {{-- Dropdown Pengubah Sumbu X --}}
-        <select 
-            x-model="period" 
-            @change="updateChart()" 
-            class="rounded-lg border-zinc-300 text-sm font-medium text-zinc-700 focus:border-amber-400 focus:ring-amber-400 cursor-pointer shadow-sm"
+        <select
+            x-model="period"
+            @change="updateChart()"
+            class="rounded-xl border-slate-300 text-xs font-semibold text-slate-700 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 cursor-pointer shadow-2xs py-2"
         >
             <option value="monthly">Bulan Ini (Harian)</option>
             <option value="yearly">Tahun Ini (Bulanan)</option>
@@ -154,15 +145,16 @@
                             legend: {
                                 position: 'bottom',
                                 labels: {
+                                    color: '#475569',
                                     usePointStyle: true,
                                     boxWidth: 8,
                                     padding: 20
                                 }
                             },
                             tooltip: {
-                                backgroundColor: 'rgba(24, 24, 27, 0.9)', 
+                                backgroundColor: 'rgba(15, 23, 42, 0.92)',
                                 padding: 12,
-                                cornerRadius: 8,
+                                cornerRadius: 10,
                                 callbacks: {
                                     label: function(context) {
                                         let label = context.dataset.label || '';
@@ -181,15 +173,16 @@
                         },
                         scales: {
                             x: {
-                                grid: { display: false }
+                                grid: { display: false },
+                                ticks: { color: '#64748b' }
                             },
                             y: {
                                 beginAtZero: true,
                                 border: { dash: [4, 4] },
-                                grid: { color: '#f4f4f5' }, 
+                                grid: { color: '#f1f5f9' },
                                 ticks: {
+                                    color: '#64748b',
                                     callback: function(value) {
-                                        // Mengubah format panjang (Rp1.000.000) menjadi singkat (1 jt)
                                         return new Intl.NumberFormat('id-ID', {
                                             notation: "compact",
                                             compactDisplay: "short"
@@ -215,8 +208,8 @@
                         {
                             label: 'Pemasukan',
                             data: currentData.income,
-                            borderColor: '#16a34a',
-                            backgroundColor: 'rgba(22, 163, 74, 0.1)',
+                            borderColor: '#059669',
+                            backgroundColor: 'rgba(5, 150, 105, 0.1)',
                             borderWidth: 2,
                             tension: 0.4,
                             fill: true,

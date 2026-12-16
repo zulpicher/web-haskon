@@ -18,21 +18,22 @@ export default {
             colors: {
                 haskon: {
                     background: '#ffffff',
-                    surface: '#f8f9fa',
-                    dark: '#212529',
+                    surface: '#f8fafd',
+                    dark: '#0f172a',
 
-                    primary: '#212529',
-                    accent: '#c9a84c',
-                    'accent-soft': '#fff3dc',
+                    primary: '#2563eb',
+                    'primary-hover': '#1d4ed8',
+                    accent: '#2563eb',
+                    'accent-soft': '#eff6ff',
 
-                    text: '#212529',
-                    muted: '#6c757d',
+                    text: '#0f172a',
+                    muted: '#64748b',
                     inverted: '#ffffff',
 
-                    border: '#e9ecef',
+                    border: '#e2e8f0',
 
-                    success: '#2b8a3e',
-                    danger: '#c92a2a',
+                    success: '#059669',
+                    danger: '#e11d48',
                 },
             },
         },

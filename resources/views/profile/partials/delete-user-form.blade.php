@@ -1,13 +1,13 @@
 <section class="space-y-6">
     <header>
-        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold uppercase tracking-wider mb-2">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold uppercase tracking-wider mb-2">
             Zona Berbahaya
         </div>
-        <h2 class="text-base font-bold text-zinc-900">
+        <h2 class="text-base font-bold text-slate-900">
             {{ __('Hapus Akun Pengguna') }}
         </h2>
 
-        <p class="mt-1 text-xs text-zinc-500 leading-relaxed">
+        <p class="mt-1 text-xs text-slate-500 leading-relaxed">
             {{ __('Setelah akun Anda dihapus, semua data dan riwayat terkait akun ini akan dihapus permanen. Pastikan Anda telah mengamankan data yang Anda perlukan sebelum melanjutkan.') }}
         </p>
     </header>
@@ -29,16 +29,16 @@
                     </svg>
                 </div>
                 <div>
-                    <h2 class="text-lg font-bold text-zinc-900">
+                    <h2 class="text-lg font-bold text-slate-900">
                         {{ __('Konfirmasi Penghapusan Akun') }}
                     </h2>
-                    <p class="text-xs text-zinc-500">
+                    <p class="text-xs text-slate-500">
                         {{ __('Tindakan ini permanen dan tidak dapat dipulihkan.') }}
                     </p>
                 </div>
             </div>
 
-            <p class="text-xs text-zinc-600 leading-relaxed">
+            <p class="text-xs text-slate-600 leading-relaxed">
                 {{ __('Silakan masukkan kata sandi akun Anda untuk mengonfirmasi bahwa Anda benar-benar ingin menghapus akun ini secara permanen.') }}
             </p>
 
@@ -56,7 +56,7 @@
                 <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-1.5" />
             </div>
 
-            <div class="mt-6 flex items-center justify-end gap-3 pt-4 border-t border-zinc-100">
+            <div class="mt-6 flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
                 <x-secondary-button x-on:click="$dispatch('close')">
                     {{ __('Batal') }}
                 </x-secondary-button>

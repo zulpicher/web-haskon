@@ -3,22 +3,22 @@
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
-                <h1 class="text-2xl font-bold text-zinc-900 tracking-tight">
+                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">
                     Beranda
                 </h1>
-                <p class="mt-0.5 text-sm font-medium text-zinc-500">
-                    Selamat datang kembali, <span class="text-zinc-800 font-semibold">{{ Auth::user()->name }}</span>
+                <p class="mt-0.5 text-sm font-medium text-slate-500">
+                    Selamat datang kembali, <span class="text-blue-700 font-semibold">{{ Auth::user()->name }}</span>
                 </p>
             </div>
 
             <div class="flex items-center gap-2">
                 @if (Auth::user()->isAdmin())
-                    <a href="{{ route('admin.groups.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+                    <a href="{{ route('admin.groups.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/90 hover:bg-blue-100 transition">
                         Kelola Group
                     </a>
                 @endif
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-zinc-900 text-white shadow-xs">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/90 shadow-2xs">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     Sistem Aktif
                 </span>
             </div>
@@ -33,21 +33,21 @@
                 {{-- 1. BUKU KAS --}}
                 {{-- ================================================= --}}
                 @if (Auth::user()->canAccessBukuKas())
-                    <a href="{{ route('buku-kas.dashboard') }}" class="group flex flex-col justify-between haskon-card border border-zinc-200 hover:border-zinc-900 transition duration-200 hover:-translate-y-1 hover:shadow-lg bg-white overflow-hidden relative">
+                    <a href="{{ route('buku-kas.dashboard') }}" class="group flex flex-col justify-between haskon-card border border-slate-200/90 hover:border-blue-300 transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-blue-900/5 bg-white overflow-hidden relative">
                         <div>
-                            <div class="h-1 bg-zinc-900 w-full"></div>
+                            <div class="h-1 bg-gradient-to-r from-blue-600 via-indigo-500 to-sky-500 w-full"></div>
                             <div class="p-6 pb-0">
                                 <div class="flex items-start justify-between gap-4">
                                     <div class="flex items-start gap-4">
-                                        <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-zinc-900 text-amber-400 flex items-center justify-center shadow-xs border border-zinc-800">
+                                        <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 text-blue-600 border border-blue-100 flex items-center justify-center shadow-2xs group-hover:from-blue-600 group-hover:to-indigo-600 group-hover:text-white group-hover:border-transparent transition duration-200">
                                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                                         </div>
                                         <div>
-                                            <h3 class="text-lg font-bold text-zinc-900 group-hover:text-zinc-950 transition">Buku Kas</h3>
-                                            <p class="mt-0.5 text-sm text-zinc-500">Kelola pemasukan, pengeluaran, dan kondisi kas.</p>
+                                            <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-700 transition">Buku Kas</h3>
+                                            <p class="mt-0.5 text-sm text-slate-500">Kelola pemasukan, pengeluaran, dan kondisi kas.</p>
                                         </div>
                                     </div>
-                                    <div class="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-400 group-hover:bg-zinc-900 group-hover:text-white transition flex-shrink-0">
+                                    <div class="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200/70 flex items-center justify-center text-slate-400 group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white transition flex-shrink-0">
                                         <svg class="w-4 h-4 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                                     </div>
                                 </div>
@@ -56,12 +56,12 @@
 
                         @if(isset($bukuKasSummary))
                             <div class="p-6 pt-5">
-                                <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-100">
-                                    <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Saldo saat ini</p>
-                                    <p class="mt-1 text-2xl font-black {{ $bukuKasSummary['balance'] < 0 ? 'text-rose-600' : 'text-zinc-900' }}">
+                                <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-200/70 group-hover:bg-blue-50/30 group-hover:border-blue-100 transition">
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Saldo saat ini</p>
+                                    <p class="mt-1 text-2xl font-black {{ $bukuKasSummary['balance'] < 0 ? 'text-rose-600' : 'text-slate-900' }}">
                                         Rp {{ number_format($bukuKasSummary['balance'], 0, ',', '.') }}
                                     </p>
-                                    <div class="mt-3 pt-3 border-t border-zinc-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                    <div class="mt-3 pt-3 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
                                         <span class="font-medium text-emerald-700 flex items-center gap-1.5">
                                             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                                             Masuk: <strong>Rp {{ number_format($bukuKasSummary['income'], 0, ',', '.') }}</strong>
@@ -76,25 +76,25 @@
                         @endif
                     </a>
                 @else
-                    <div class="flex flex-col justify-between haskon-card border border-zinc-200 bg-zinc-50 overflow-hidden relative opacity-80 cursor-not-allowed">
+                    <div class="flex flex-col justify-between haskon-card border border-slate-200 bg-slate-50/80 overflow-hidden relative opacity-85 cursor-not-allowed">
                         <div>
-                            <div class="h-1 bg-zinc-300 w-full"></div>
+                            <div class="h-1 bg-slate-200 w-full"></div>
                             <div class="p-6 pb-0">
                                 <div class="flex items-start gap-4">
-                                    <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-zinc-200 text-zinc-400 flex items-center justify-center border border-zinc-300">
+                                    <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-slate-200/70 text-slate-400 flex items-center justify-center border border-slate-300/80">
                                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
                                     </div>
                                     <div>
-                                        <h3 class="text-lg font-bold text-zinc-500">Buku Kas</h3>
-                                        <p class="mt-0.5 text-sm text-zinc-400">Kelola pemasukan, pengeluaran, dan laporan kas perusahaan.</p>
+                                        <h3 class="text-lg font-bold text-slate-500">Buku Kas</h3>
+                                        <p class="mt-0.5 text-sm text-slate-400">Kelola pemasukan, pengeluaran, dan laporan kas perusahaan.</p>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         <div class="p-6 pt-5">
-                            <div class="pt-5 border-t border-zinc-200 flex items-center justify-between">
-                                <span class="text-xs font-medium text-zinc-400">Akses terbatas</span>
+                            <div class="pt-5 border-t border-slate-200 flex items-center justify-between">
+                                <span class="text-xs font-medium text-slate-400">Akses terbatas</span>
                                 <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-200">
                                     <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                                     Khusus Finance
@@ -107,21 +107,21 @@
                 {{-- ================================================= --}}
                 {{-- 2. TASK MANAGEMENT --}}
                 {{-- ================================================= --}}
-                <a href="{{ route('tasks.index') }}" class="group flex flex-col justify-between haskon-card border border-zinc-200 hover:border-zinc-900 transition duration-200 hover:-translate-y-1 hover:shadow-lg bg-white overflow-hidden relative">
+                <a href="{{ route('tasks.index') }}" class="group flex flex-col justify-between haskon-card border border-slate-200/90 hover:border-blue-300 transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-blue-900/5 bg-white overflow-hidden relative">
                     <div>
-                        <div class="h-1 bg-zinc-900 w-full"></div>
+                        <div class="h-1 bg-gradient-to-r from-blue-600 via-indigo-500 to-sky-500 w-full"></div>
                         <div class="p-6 pb-0">
                             <div class="flex items-start justify-between gap-4">
                                 <div class="flex items-start gap-4">
-                                    <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-zinc-900 text-amber-400 flex items-center justify-center shadow-xs border border-zinc-800">
+                                    <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 text-blue-600 border border-blue-100 flex items-center justify-center shadow-2xs group-hover:from-blue-600 group-hover:to-indigo-600 group-hover:text-white group-hover:border-transparent transition duration-200">
                                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
                                     </div>
                                     <div>
-                                        <h3 class="text-lg font-bold text-zinc-900 group-hover:text-zinc-950 transition">Task Management</h3>
-                                        <p class="mt-0.5 text-sm text-zinc-500">Kelola pekerjaan, tiket divisi, dan progres tim.</p>
+                                        <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-700 transition">Task Management</h3>
+                                        <p class="mt-0.5 text-sm text-slate-500">Kelola pekerjaan, tiket divisi, dan progres tim.</p>
                                     </div>
                                 </div>
-                                <div class="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-400 group-hover:bg-zinc-900 group-hover:text-white transition flex-shrink-0">
+                                <div class="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200/70 flex items-center justify-center text-slate-400 group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white transition flex-shrink-0">
                                     <svg class="w-4 h-4 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                                 </div>
                             </div>
@@ -129,23 +129,23 @@
                     </div>
 
                     <div class="p-6 pt-5">
-                        <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-100">
+                        <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-200/70 group-hover:bg-blue-50/30 group-hover:border-blue-100 transition">
                             <div class="flex items-center justify-between gap-2">
-                                <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">
                                     {{ $taskSummary['is_admin'] ? 'Task Aktif Perusahaan' : 'Tugas Masuk Aktif' }}
                                 </p>
                                 @if ($taskSummary['overdue'] > 0)
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-700">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">
                                         {{ $taskSummary['overdue'] }} Overdue
                                     </span>
                                 @endif
                             </div>
 
-                            <p class="mt-1 text-2xl font-black text-zinc-900">
-                                {{ $taskSummary['active'] }} <span class="text-sm font-semibold text-zinc-500">pekerjaan</span>
+                            <p class="mt-1 text-2xl font-black text-slate-900">
+                                {{ $taskSummary['active'] }} <span class="text-sm font-semibold text-slate-500">pekerjaan</span>
                             </p>
 
-                            <div class="mt-3 pt-3 border-t border-zinc-200/80 flex items-center justify-between text-xs">
+                            <div class="mt-3 pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
                                 <span class="font-medium text-amber-700 flex items-center gap-1.5">
                                     <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                                     Dikerjakan: <strong>{{ $taskSummary['in_progress'] }}</strong>
@@ -162,21 +162,21 @@
                 {{-- ================================================= --}}
                 {{-- 3. DAILY REPORT --}}
                 {{-- ================================================= --}}
-                <a href="{{ route('daily-reports.index') }}" class="group flex flex-col justify-between haskon-card border border-zinc-200 hover:border-zinc-900 transition duration-200 hover:-translate-y-1 hover:shadow-lg bg-white overflow-hidden relative">
+                <a href="{{ route('daily-reports.index') }}" class="group flex flex-col justify-between haskon-card border border-slate-200/90 hover:border-blue-300 transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-blue-900/5 bg-white overflow-hidden relative">
                     <div>
-                        <div class="h-1 bg-zinc-900 w-full"></div>
+                        <div class="h-1 bg-gradient-to-r from-blue-600 via-indigo-500 to-sky-500 w-full"></div>
                         <div class="p-6 pb-0">
                             <div class="flex items-start justify-between gap-4">
                                 <div class="flex items-start gap-4">
-                                    <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-zinc-900 text-amber-400 flex items-center justify-center shadow-xs border border-zinc-800">
+                                    <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 text-blue-600 border border-blue-100 flex items-center justify-center shadow-2xs group-hover:from-blue-600 group-hover:to-indigo-600 group-hover:text-white group-hover:border-transparent transition duration-200">
                                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                                     </div>
                                     <div>
-                                        <h3 class="text-lg font-bold text-zinc-900 group-hover:text-zinc-950 transition">Daily Report</h3>
-                                        <p class="mt-0.5 text-sm text-zinc-500">Catat progres harian, kendala lapangan, dan dokumentasi.</p>
+                                        <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-700 transition">Daily Report</h3>
+                                        <p class="mt-0.5 text-sm text-slate-500">Catat progres harian, kendala lapangan, dan dokumentasi.</p>
                                     </div>
                                 </div>
-                                <div class="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-400 group-hover:bg-zinc-900 group-hover:text-white transition flex-shrink-0">
+                                <div class="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200/70 flex items-center justify-center text-slate-400 group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white transition flex-shrink-0">
                                     <svg class="w-4 h-4 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                                 </div>
                             </div>
@@ -184,10 +184,10 @@
                     </div>
 
                     <div class="p-6 pt-5">
-                        <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-100">
+                        <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-200/70 group-hover:bg-blue-50/30 group-hover:border-blue-100 transition">
                             @if ($dailyReportSummary['is_admin'])
                                 <div class="flex items-center justify-between gap-2">
-                                    <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Lapor Hari Ini</p>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Lapor Hari Ini</p>
                                     @if ($dailyReportSummary['unreviewed'] > 0)
                                         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
                                             {{ $dailyReportSummary['unreviewed'] }} belum diperiksa
@@ -195,20 +195,20 @@
                                     @endif
                                 </div>
 
-                                <p class="mt-1 text-2xl font-black text-zinc-900">
+                                <p class="mt-1 text-2xl font-black text-slate-900">
                                     {{ $dailyReportSummary['today_submitted'] }}
-                                    <span class="text-sm font-semibold text-zinc-500">/ {{ $dailyReportSummary['total_employees'] }} karyawan</span>
+                                    <span class="text-sm font-semibold text-slate-500">/ {{ $dailyReportSummary['total_employees'] }} karyawan</span>
                                 </p>
 
-                                <div class="mt-3 pt-3 border-t border-zinc-200/80 flex items-center justify-between text-xs">
-                                    <span class="font-medium text-zinc-600">
+                                <div class="mt-3 pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
+                                    <span class="font-medium text-slate-600">
                                         Bulan ini: <strong>{{ $dailyReportSummary['monthly_total'] }} laporan</strong>
                                     </span>
-                                    <span class="font-semibold text-amber-700">Pantau Tim &rarr;</span>
+                                    <span class="font-semibold text-blue-600 group-hover:text-blue-700">Pantau Tim &rarr;</span>
                                 </div>
                             @else
                                 <div class="flex items-center justify-between gap-2">
-                                    <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Status Hari Ini</p>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Status Hari Ini</p>
                                     @if ($dailyReportSummary['has_reported_today'])
                                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">
                                             Tercatat
@@ -220,12 +220,12 @@
                                     @endif
                                 </div>
 
-                                <p class="mt-1 text-2xl font-black {{ $dailyReportSummary['has_reported_today'] ? 'text-emerald-600' : 'text-zinc-900' }}">
+                                <p class="mt-1 text-2xl font-black {{ $dailyReportSummary['has_reported_today'] ? 'text-emerald-600' : 'text-slate-900' }}">
                                     {{ $dailyReportSummary['has_reported_today'] ? 'Sudah Lapor' : 'Belum Lapor' }}
                                 </p>
 
-                                <div class="mt-3 pt-3 border-t border-zinc-200/80 flex items-center justify-between text-xs">
-                                    <span class="font-medium text-zinc-600">
+                                <div class="mt-3 pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
+                                    <span class="font-medium text-slate-600">
                                         Bulan ini: <strong>{{ $dailyReportSummary['monthly_total'] }}</strong>
                                     </span>
                                     <span class="font-medium text-emerald-700 flex items-center gap-1.5">
@@ -242,5 +242,3 @@
         </div>
     </div>
 </x-app-layout>
-
-
