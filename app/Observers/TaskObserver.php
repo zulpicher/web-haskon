@@ -32,7 +32,11 @@ class TaskObserver
 
             $statusLog = "mengubah status dari {$oldLabel} menjadi {$newLabel}";
 
-            if (in_array($task->status, ['completed', 'cancelled'], true) && filled($task->completion_note)) {
+            if (
+                in_array($task->status, ['completed', 'cancelled'], true)
+                && filled($task->completion_note)
+                && ! $task->hasCompletionAttachment
+            ) {
                 $statusLog .= " — Catatan: \"{$task->completion_note}\"";
             }
 
@@ -80,7 +84,6 @@ class TaskObserver
     ): void {
         $task->loadMissing(['creator', 'assignees']);
 
-        // Beri tahu Pembuat Task (Pengirim) jika yang mengubah status bukan dirinya sendiri
         if ($task->creator && (int) $task->creator->id !== $actorId) {
             $task->creator->notify(new TaskActivityNotification(
                 task: $task,
@@ -92,7 +95,6 @@ class TaskObserver
             ));
         }
 
-        // Beri tahu rekan Assignee lainnya (jika multi-assignee atau diubah Admin)
         foreach ($task->assignees as $assignee) {
             if ((int) $assignee->id !== $actorId && (int) $assignee->id !== (int) $task->created_by) {
                 $assignee->notify(new TaskActivityNotification(

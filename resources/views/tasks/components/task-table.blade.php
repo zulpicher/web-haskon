@@ -5,10 +5,10 @@
         request('priority'),
         request('group_id'),
         request()->boolean('overdue') ? '1' : null,
+        request('task_id'),
     ])->filter()->count();
 
     $hasAnyQuery = request()->filled('search') || $activeFilterCount > 0;
-    $basePillParams = array_merge(request()->except(['page', 'status', 'overdue']), ['tab' => $activeTab]);
 @endphp
 
 <div class="mt-5 sm:mt-6 haskon-card overflow-hidden">
@@ -16,7 +16,7 @@
     <div class="px-4 sm:px-5 pt-3 sm:pt-4 border-b border-zinc-200 bg-zinc-50/60 flex items-center gap-1.5 sm:gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         @if (auth()->user()->isAdmin())
             <a
-                href="{{ route('tasks.index', array_merge(request()->except('page'), ['tab' => 'all'])) }}"
+                href="{{ route('tasks.index', array_merge(request()->except(['page', 'task_id', 'open']), ['tab' => 'all'])) }}"
                 class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap transition {{ $activeTab === 'all' ? 'border-zinc-900 text-zinc-900 bg-white rounded-t-lg' : 'border-transparent text-zinc-500 hover:text-zinc-800' }}"
             >
                 Semua Task
@@ -27,7 +27,7 @@
         @endif
 
         <a
-            href="{{ route('tasks.index', array_merge(request()->except('page'), ['tab' => 'incoming'])) }}"
+            href="{{ route('tasks.index', array_merge(request()->except(['page', 'task_id', 'open']), ['tab' => 'incoming'])) }}"
             class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap transition {{ $activeTab === 'incoming' ? 'border-zinc-900 text-zinc-900 bg-white rounded-t-lg' : 'border-transparent text-zinc-500 hover:text-zinc-800' }}"
         >
             Tugas Masuk
@@ -37,7 +37,7 @@
         </a>
 
         <a
-            href="{{ route('tasks.index', array_merge(request()->except('page'), ['tab' => 'sent'])) }}"
+            href="{{ route('tasks.index', array_merge(request()->except(['page', 'task_id', 'open']), ['tab' => 'sent'])) }}"
             class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap transition {{ $activeTab === 'sent' ? 'border-zinc-900 text-zinc-900 bg-white rounded-t-lg' : 'border-transparent text-zinc-500 hover:text-zinc-800' }}"
         >
             Tugas Terkirim
@@ -75,18 +75,32 @@
         </span>
     </div>
 
+    {{-- Indikator Deep-Link Notifikasi --}}
+    @if (request()->filled('task_id'))
+        <div class="px-4 sm:px-5 py-2.5 bg-amber-50 border-b border-amber-200/80 flex items-center justify-between gap-2 text-xs">
+            <span class="font-medium text-amber-900">
+                Menampilkan task spesifik dari notifikasi.
+            </span>
+            <a
+                href="{{ route('tasks.index', ['tab' => $activeTab]) }}"
+                class="font-bold text-zinc-900 hover:text-amber-700 underline whitespace-nowrap"
+            >
+                Tampilkan semua task →
+            </a>
+        </div>
+    @endif
+
     {{-- ========================================================= --}}
-    {{-- COMPACT SEARCH BAR + COLLAPSIBLE FILTER + QUICK PILLS --}}
+    {{-- COMPACT SEARCH BAR + COLLAPSIBLE FILTER (1 BARIS RINGKAS) --}}
     {{-- ========================================================= --}}
     <div
         x-data="{ filterOpen: false }"
         @click.outside="filterOpen = false"
-        class="px-4 sm:px-5 py-3 border-b border-zinc-200 bg-zinc-50/70 space-y-2.5"
+        class="px-4 sm:px-5 py-3 border-b border-zinc-200 bg-zinc-50/70"
     >
         <form method="GET" action="{{ route('tasks.index') }}">
             <input type="hidden" name="tab" value="{{ $activeTab }}">
 
-            {{-- Baris Utama: Hanya Search + Tombol Toggle Filter --}}
             <div class="flex items-center gap-2">
                 <div class="relative flex-1">
                     <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-zinc-400">
@@ -104,7 +118,7 @@
                     >
                     @if (request()->filled('search'))
                         <a
-                            href="{{ route('tasks.index', request()->except(['search', 'page'])) }}"
+                            href="{{ route('tasks.index', request()->except(['search', 'page', 'task_id', 'open'])) }}"
                             title="Hapus kata kunci"
                             class="absolute inset-y-0 right-0 flex items-center pr-2.5 text-zinc-400 hover:text-zinc-700"
                         >
@@ -135,16 +149,25 @@
                     @endif
                 </button>
 
-                {{-- Tombol Submit Cari --}}
                 <button
                     type="submit"
                     class="inline-flex items-center justify-center h-10 px-3.5 rounded-lg bg-zinc-900 text-white text-xs sm:text-sm font-semibold hover:bg-zinc-800 focus:ring-2 focus:ring-amber-400 transition flex-shrink-0"
                 >
                     Cari
                 </button>
+
+                @if ($activeFilterCount > 0)
+                    <a
+                        href="{{ route('tasks.index', ['tab' => $activeTab]) }}"
+                        title="Reset Filter"
+                        class="inline-flex items-center justify-center h-10 px-2.5 rounded-lg border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-600 hover:bg-rose-100 transition flex-shrink-0"
+                    >
+                        Reset
+                    </a>
+                @endif
             </div>
 
-            {{-- Panel Filter Lipat (Muncul saat Search diklik atau Tombol Filter ditekan) --}}
+            {{-- Panel Filter Lipat --}}
             <div
                 x-cloak
                 x-show="filterOpen"
@@ -217,53 +240,6 @@
                 </div>
             </div>
         </form>
-
-        {{-- Quick Status Pills: Memudahkan pemisahan In Progress, Completed, & Cancelled di tiap Tab --}}
-        <div class="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pt-0.5">
-            <a
-                href="{{ route('tasks.index', $basePillParams) }}"
-                class="px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap border transition {{ !request('status') && !request()->boolean('overdue') ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200 hover:border-zinc-400' }}"
-            >
-                Semua Status
-            </a>
-            <a
-                href="{{ route('tasks.index', array_merge($basePillParams, ['status' => 'in_progress'])) }}"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap border transition {{ request('status') === 'in_progress' ? 'bg-amber-500 text-zinc-950 border-amber-500' : 'bg-white text-zinc-600 border-zinc-200 hover:border-amber-300' }}"
-            >
-                <span class="w-1.5 h-1.5 rounded-full {{ request('status') === 'in_progress' ? 'bg-zinc-950' : 'bg-amber-500' }}"></span>
-                In Progress
-            </a>
-            <a
-                href="{{ route('tasks.index', array_merge($basePillParams, ['status' => 'todo'])) }}"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap border transition {{ request('status') === 'todo' ? 'bg-zinc-800 text-white border-zinc-800' : 'bg-white text-zinc-600 border-zinc-200 hover:border-zinc-400' }}"
-            >
-                <span class="w-1.5 h-1.5 rounded-full {{ request('status') === 'todo' ? 'bg-white' : 'bg-zinc-400' }}"></span>
-                To Do
-            </a>
-            <a
-                href="{{ route('tasks.index', array_merge($basePillParams, ['status' => 'completed'])) }}"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap border transition {{ request('status') === 'completed' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-zinc-600 border-zinc-200 hover:border-emerald-300' }}"
-            >
-                <span class="w-1.5 h-1.5 rounded-full {{ request('status') === 'completed' ? 'bg-white' : 'bg-emerald-500' }}"></span>
-                Completed
-            </a>
-            <a
-                href="{{ route('tasks.index', array_merge($basePillParams, ['status' => 'cancelled'])) }}"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap border transition {{ request('status') === 'cancelled' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-zinc-600 border-zinc-200 hover:border-rose-300' }}"
-            >
-                <span class="w-1.5 h-1.5 rounded-full {{ request('status') === 'cancelled' ? 'bg-white' : 'bg-rose-500' }}"></span>
-                Cancelled
-            </a>
-
-            @if ($hasAnyQuery)
-                <a
-                    href="{{ route('tasks.index', ['tab' => $activeTab]) }}"
-                    class="ml-auto pl-2 text-xs font-semibold text-rose-600 hover:underline whitespace-nowrap"
-                >
-                    Reset
-                </a>
-            @endif
-        </div>
     </div>
 
     @if ($tasks->isEmpty())
@@ -316,7 +292,6 @@
                 @endphp
 
                 <div class="p-4 space-y-3 {{ $isOverdue ? 'bg-red-50/35' : 'bg-white' }}">
-                    {{-- Baris Atas: Group, Prioritas, & Overdue --}}
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex flex-wrap items-center gap-1.5">
                             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-zinc-100 border border-zinc-200 text-xs font-medium text-zinc-700">
@@ -335,9 +310,8 @@
                         @endif
                     </div>
 
-                    {{-- Area Klik Judul untuk Membuka Rincian Pekerjaan --}}
                     <div
-                        @click="openDetail(@js($task))"
+                        @click="openDetail({{ $task->id }})"
                         class="cursor-pointer group/title rounded-lg -mx-1 px-1 py-0.5 active:bg-zinc-100 transition"
                     >
                         <div class="flex items-start justify-between gap-2">
@@ -358,7 +332,6 @@
                         @endif
                     </div>
 
-                    {{-- Kotak Ringkas Penerima & Deadline --}}
                     <div class="grid grid-cols-2 gap-2.5 rounded-xl bg-zinc-50 border border-zinc-200/80 p-2.5 text-xs">
                         <div class="min-w-0">
                             <span class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Penerima</span>
@@ -400,7 +373,6 @@
                         </div>
                     </div>
 
-                    {{-- Baris Bawah: Dropdown Status + 3 Tombol Ikon Seragam (Diskusi, Edit, Hapus) --}}
                     <div class="pt-0.5 flex items-center justify-between gap-2">
                         <div class="flex-1 min-w-0">
                             @if ($canUpdateStatus)
@@ -410,7 +382,7 @@
                                     <div class="relative inline-flex items-center w-full max-w-[10.5rem]">
                                         <select
                                             name="status"
-                                            @change="handleStatusChange($event, @js($task))"
+                                            @change="handleStatusChange($event, {{ $task->id }})"
                                             class="w-full appearance-none pl-3 pr-8 py-2 rounded-lg border text-xs font-semibold {{ $status['badge'] }} focus:ring-2 focus:ring-amber-400 cursor-pointer outline-none transition-colors"
                                         >
                                             <option value="todo" {{ $task->status === 'todo' ? 'selected' : '' }}>To Do</option>
@@ -432,10 +404,9 @@
                         </div>
 
                         <div class="inline-flex items-center gap-1.5 flex-shrink-0">
-                            {{-- Ikon Diskusi & Dokumentasi Mobile (w-9 h-9 seragam dengan Edit & Hapus) --}}
                             <button
                                 type="button"
-                                @click="openComments(@js($task))"
+                                @click="openComments({{ $task->id }})"
                                 title="Diskusi & Dokumentasi"
                                 class="relative inline-flex items-center justify-center w-9 h-9 rounded-lg border transition {{ $commentCount > 0 ? 'border-zinc-900 bg-zinc-900 text-amber-400 active:bg-zinc-800' : 'border-zinc-200 bg-zinc-100 text-zinc-700 active:bg-zinc-900 active:text-white' }}"
                             >
@@ -450,7 +421,7 @@
                             @if ($canManage)
                                 <button
                                     type="button"
-                                    @click="openEdit(@js($task))"
+                                    @click="openEdit({{ $task->id }})"
                                     title="Edit"
                                     class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-zinc-200 bg-zinc-100 text-zinc-700 active:bg-zinc-900 active:text-white transition"
                                 >
@@ -459,7 +430,7 @@
 
                                 <button
                                     type="button"
-                                    @click="openDelete(@js($task))"
+                                    @click="openDelete({{ $task->id }})"
                                     title="Hapus"
                                     class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 active:bg-rose-600 active:text-white transition"
                                 >
@@ -504,9 +475,8 @@
                             };
                         @endphp
                         <tr class="{{ $isOverdue ? 'bg-red-50/30' : '' }} hover:bg-zinc-50/70 transition">
-                            {{-- Kolom Task Interaktif (Klik untuk membuka Rincian Pekerjaan) --}}
                             <td
-                                @click="openDetail(@js($task))"
+                                @click="openDetail({{ $task->id }})"
                                 title="Klik untuk melihat rincian pekerjaan"
                                 class="px-5 py-4 cursor-pointer group/task"
                             >
@@ -536,7 +506,6 @@
                                 </div>
                             </td>
 
-                            {{-- Assignees --}}
                             <td class="px-5 py-4">
                                 @if ($task->assignees->isNotEmpty())
                                     <div class="flex items-center gap-2.5">
@@ -561,7 +530,6 @@
                                 @endif
                             </td>
 
-                            {{-- Status --}}
                             <td class="px-5 py-4">
                                 @if ($canUpdateStatus)
                                     <form action="{{ route('tasks.status.update', $task->id) }}" method="POST" class="m-0">
@@ -570,7 +538,7 @@
                                         <div class="relative inline-flex items-center">
                                             <select
                                                 name="status"
-                                                @change="handleStatusChange($event, @js($task))"
+                                                @change="handleStatusChange($event, {{ $task->id }})"
                                                 class="appearance-none pl-3 pr-8 py-1 rounded-md border text-sm font-medium {{ $status['badge'] }} focus:ring-2 focus:ring-amber-400 cursor-pointer outline-none transition-colors w-36"
                                             >
                                                 <option value="todo" {{ $task->status === 'todo' ? 'selected' : '' }}>To Do</option>
@@ -591,7 +559,6 @@
                                 @endif
                             </td>
 
-                            {{-- Deadline --}}
                             <td class="px-5 py-4">
                                 @if ($task->due_date)
                                     <div class="inline-flex items-center gap-1.5 {{ $isOverdue ? 'font-semibold text-red-600' : 'text-zinc-700' }}">
@@ -610,12 +577,11 @@
                                 @endif
                             </td>
 
-                            {{-- Aksi (3 Tombol Ikon Seragam: Diskusi & Dokumentasi, Edit, Hapus) --}}
                             <td class="px-5 py-4 text-right">
                                 <div class="inline-flex items-center gap-1.5">
                                     <button
                                         type="button"
-                                        @click="openComments(@js($task))"
+                                        @click="openComments({{ $task->id }})"
                                         title="Diskusi & Dokumentasi"
                                         class="relative inline-flex items-center justify-center w-10 h-10 rounded-lg border transition {{ $commentCount > 0 ? 'border-zinc-900 bg-zinc-900 text-amber-400 hover:bg-zinc-800' : 'border-zinc-200 bg-zinc-100 text-zinc-700 hover:bg-zinc-900 hover:border-zinc-900 hover:text-white' }}"
                                     >
@@ -628,10 +594,10 @@
                                     </button>
 
                                     @if ($canManage)
-                                        <button type="button" @click="openEdit(@js($task))" title="Edit" class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-zinc-200 bg-zinc-100 text-zinc-700 hover:bg-zinc-900 hover:border-zinc-900 hover:text-white transition">
+                                        <button type="button" @click="openEdit({{ $task->id }})" title="Edit" class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-zinc-200 bg-zinc-100 text-zinc-700 hover:bg-zinc-900 hover:border-zinc-900 hover:text-white transition">
                                             <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                         </button>
-                                        <button type="button" @click="openDelete(@js($task))" title="Hapus" class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-500 hover:border-rose-500 hover:text-white transition">
+                                        <button type="button" @click="openDelete({{ $task->id }})" title="Hapus" class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-500 hover:border-rose-500 hover:text-white transition">
                                             <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                         </button>
                                     @endif

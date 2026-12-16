@@ -1,10 +1,10 @@
-export default function taskManager(groups = []) {
+export default function taskManager(groups = [], tasksById = {}) {
     return {
         groups,
+        tasksById,
         // 'add' | 'edit' | 'detail' | 'comments' | 'status_note' | 'delete'
         modal: null,
 
-        // Data Task aktif
         task: null,
 
         // --- State Form Tambah ---
@@ -19,11 +19,43 @@ export default function taskManager(groups = []) {
         // --- State Form Delete ---
         deleteAction: '',
 
-        // --- State Modal Catatan Status (Completed / Cancelled) ---
+        // --- State Modal Catatan & Dokumentasi Status ---
         pendingStatus: '',
         statusNote: '',
         statusAction: '',
         activeSelectEl: null,
+
+        init() {
+            const params = new URLSearchParams(window.location.search);
+            const targetId = params.get('task_id');
+            const openMode = params.get('open');
+
+            if (targetId && this.tasksById[targetId]) {
+                if (openMode === 'comments') {
+                    this.openComments(targetId);
+                } else {
+                    this.openDetail(targetId);
+                }
+
+                // Bersihkan parameter 'open' dari address bar agar saat halaman di-refresh modal tidak terus muncul ulang
+                if (params.has('open')) {
+                    params.delete('open');
+                    const cleanQuery = params.toString();
+                    const cleanUrl = window.location.pathname + (cleanQuery ? `?${cleanQuery}` : '');
+                    window.history.replaceState({}, '', cleanUrl);
+                }
+            }
+        },
+
+        resolveTask(taskOrId) {
+            if (!taskOrId) {
+                return null;
+            }
+            if (typeof taskOrId === 'object') {
+                return taskOrId;
+            }
+            return this.tasksById[taskOrId] || null;
+        },
 
         get addMembers() {
             const group = this.groups.find(g => String(g.id) === String(this.addGroup));
@@ -43,20 +75,25 @@ export default function taskManager(groups = []) {
             this.editUsers = [];
         },
 
-        // --- Modal Actions ---
         openAdd() {
             this.addGroup = '';
             this.addUsers = [];
             this.modal = 'add';
         },
 
-        openDetail(taskData) {
-            this.task = taskData;
+        openDetail(taskOrId) {
+            const found = this.resolveTask(taskOrId);
+            if (!found) return;
+
+            this.task = found;
             this.modal = 'detail';
         },
 
-        openComments(taskData) {
-            this.task = taskData;
+        openComments(taskOrId) {
+            const found = this.resolveTask(taskOrId);
+            if (!found) return;
+
+            this.task = found;
             this.modal = 'comments';
             this.scrollToLatestComment();
         },
@@ -66,35 +103,51 @@ export default function taskManager(groups = []) {
             this.scrollToLatestComment();
         },
 
-        openEdit(taskData) {
-            this.task = taskData;
-            this.editGroup = taskData.group_id;
-            this.editUsers = taskData.assignees ? taskData.assignees.map(u => u.id) : [];
-            this.editAction = `/tasks/${taskData.id}`;
+        openEdit(taskOrId) {
+            const found = this.resolveTask(taskOrId);
+            if (!found) return;
+
+            this.task = found;
+            this.editGroup = found.group_id;
+            this.editUsers = found.assignees ? found.assignees.map(u => u.id) : [];
+            this.editAction = `/tasks/${found.id}`;
             this.modal = 'edit';
         },
 
-        openDelete(taskData) {
-            this.task = taskData;
-            this.deleteAction = `/tasks/${taskData.id}`;
+        openDelete(taskOrId) {
+            const found = this.resolveTask(taskOrId);
+            if (!found) return;
+
+            this.task = found;
+            this.deleteAction = `/tasks/${found.id}`;
             this.modal = 'delete';
         },
 
-        handleStatusChange(event, taskData) {
+        handleStatusChange(event, taskOrId) {
+            const found = this.resolveTask(taskOrId);
+            if (!found) return;
+
             const chosenStatus = event.target.value;
 
             if (chosenStatus === 'completed' || chosenStatus === 'cancelled') {
-                this.task = taskData;
+                this.task = found;
                 this.pendingStatus = chosenStatus;
-                this.statusNote = taskData.completion_note || '';
-                this.statusAction = `/tasks/${taskData.id}/status`;
+                this.statusNote = found.completion_note || '';
+                this.statusAction = `/tasks/${found.id}/status`;
                 this.activeSelectEl = event.target;
+                this.clearStatusFileInput();
                 this.modal = 'status_note';
                 return;
             }
 
-            // Untuk To Do & In Progress langsung submit tanpa modal tambahan
             event.target.form.submit();
+        },
+
+        clearStatusFileInput() {
+            const fileInput = document.getElementById('status-note-attachment');
+            if (fileInput) {
+                fileInput.value = '';
+            }
         },
 
         scrollToLatestComment() {
@@ -107,11 +160,11 @@ export default function taskManager(groups = []) {
         },
 
         closeModal() {
-            // Kembalikan nilai dropdown jika modal konfirmasi status dibatalkan
             if (this.modal === 'status_note' && this.activeSelectEl && this.task) {
                 this.activeSelectEl.value = this.task.status;
             }
 
+            this.clearStatusFileInput();
             this.modal = null;
             this.activeSelectEl = null;
             this.pendingStatus = '';

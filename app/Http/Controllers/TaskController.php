@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\TaskRequest;
 use App\Models\Group;
 use App\Models\Task;
+use App\Models\TaskComment;
 use App\Models\User;
 use App\Notifications\TaskActivityNotification;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,7 +18,6 @@ class TaskController extends Controller
         $user = $request->user();
         $isAdmin = $user->isAdmin();
 
-        // Default tab: Admin melihat 'all', User biasa melihat 'incoming' (Tugas Masuk)
         $allowedTabs = $isAdmin ? ['all', 'incoming', 'sent'] : ['incoming', 'sent'];
         $defaultTab = $isAdmin ? 'all' : 'incoming';
 
@@ -26,7 +26,6 @@ class TaskController extends Controller
             $activeTab = $defaultTab;
         }
 
-        // Helper scope berdasarkan tab yang sedang aktif
         $applyTabScope = function (Builder $q) use ($activeTab, $user) {
             if ($activeTab === 'incoming') {
                 $q->whereHas('assignees', fn (Builder $sub) => $sub->where('users.id', $user->id));
@@ -35,12 +34,10 @@ class TaskController extends Controller
             }
         };
 
-        // Hitung badge jumlah di masing-masing tab
         $incomingCount = Task::whereHas('assignees', fn (Builder $sub) => $sub->where('users.id', $user->id))->count();
         $sentCount = Task::where('created_by', $user->id)->count();
         $allCount = $isAdmin ? Task::count() : null;
 
-        // Query utama daftar task sesuai tab aktif
         $query = Task::with([
             'creator',
             'assignees',
@@ -49,6 +46,11 @@ class TaskController extends Controller
         ]);
 
         $applyTabScope($query);
+
+        // Deep-link spesifik dari notifikasi (?task_id=...)
+        if ($request->filled('task_id')) {
+            $query->where('tasks.id', (int) $request->query('task_id'));
+        }
 
         if ($request->filled('search')) {
             $search = trim((string) $request->search);
@@ -67,16 +69,15 @@ class TaskController extends Controller
         }
 
         if ($request->filled('group_id')) {
-            $query->where('group_id', $request->group_id);
+            $query->where('group_id',$request->group_id);
         }
 
-        if ($request->boolean('overdue')) {
-            $query->whereNotNull('due_date')
+        if ($request->boolean('overdue')) {$query->whereNotNull('due_date')
                 ->whereDate('due_date', '<', today())
                 ->whereNotIn('status', ['completed', 'cancelled']);
         }
 
-        $tasks = $query
+        $tasks =$query
             ->orderByRaw("FIELD(status, 'in_progress', 'todo', 'completed', 'cancelled')")
             ->orderByRaw("FIELD(priority, 'urgent', 'high', 'medium', 'low')")
             ->latest()
@@ -85,15 +86,14 @@ class TaskController extends Controller
 
         $groups = Group::with('users:id,name')->orderBy('name')->get();
 
-        // Summary mengikuti scope tab aktif
         $summaryBase = Task::query();
         $applyTabScope($summaryBase);
 
-        $totalTasks = (clone $summaryBase)->count();
-        $todoTasks = (clone $summaryBase)->where('status', 'todo')->count();
-        $inProgressTasks = (clone $summaryBase)->where('status', 'in_progress')->count();
-        $completedTasks = (clone $summaryBase)->where('status', 'completed')->count();
-        $overdueTasks = (clone $summaryBase)
+        $totalTasks = (clone$summaryBase)->count();
+        $todoTasks = (clone$summaryBase)->where('status', 'todo')->count();
+        $inProgressTasks = (clone$summaryBase)->where('status', 'in_progress')->count();
+        $completedTasks = (clone$summaryBase)->where('status', 'completed')->count();
+        $overdueTasks = (clone$summaryBase)
             ->whereNotNull('due_date')
             ->whereDate('due_date', '<', today())
             ->whereNotIn('status', ['completed', 'cancelled'])
@@ -116,12 +116,11 @@ class TaskController extends Controller
 
     public function store(TaskRequest $request)
     {
-        $user = $request->user();
-        $validated = $request->validated();
+        $user =$request->user();
+        $validated =$request->validated();
 
-        $assignedUserIds = $this->validateGroupAssignees(
-            (int) $validated['group_id'],
-            $validated['assigned_to']
+        $assignedUserIds =$this->validateGroupAssignees(
+            (int) $validated['group_id'],$validated['assigned_to']
         );
 
         $task = Task::create([
@@ -136,13 +135,11 @@ class TaskController extends Controller
 
         $task->assignees()->sync($assignedUserIds);
 
-        // Kirim In-App Notification ke penerima tugas (kecuali pembuat sendiri)
-        $newAssignees = User::whereIn('id', $assignedUserIds)
+        $newAssignees = User::whereIn('id',$assignedUserIds)
             ->where('id', '!=', $user->id)
             ->get();
 
-        foreach ($newAssignees as $assignee) {
-            $assignee->notify(new TaskActivityNotification(
+        foreach ($newAssignees as $assignee) {$assignee->notify(new TaskActivityNotification(
                 task: $task,
                 type: 'assigned',
                 title: 'Tugas Baru Masuk',
@@ -152,7 +149,7 @@ class TaskController extends Controller
             ));
         }
 
-        $redirectTab = $user->isAdmin()
+        $redirectTab =$user->isAdmin()
             ? 'all'
             : ($assignedUserIds->contains($user->id) ? 'incoming' : 'sent');
 
@@ -161,9 +158,9 @@ class TaskController extends Controller
             ->with('success', 'Task berhasil dibuat.');
     }
 
-    public function update(TaskRequest $request, Task $task)
+    public function update(TaskRequest $request, Task$task)
     {
-        $actor = $request->user();
+        $actor =$request->user();
 
         abort_unless(
             $task->canBeManagedBy($actor),
@@ -171,15 +168,14 @@ class TaskController extends Controller
             'Hanya pembuat task atau Admin yang dapat mengedit task ini.'
         );
 
-        $validated = $request->validated();
+        $validated =$request->validated();
 
-        $assignedUserIds = $this->validateGroupAssignees(
-            (int) $validated['group_id'],
-            $validated['assigned_to']
+        $assignedUserIds =$this->validateGroupAssignees(
+            (int) $validated['group_id'],$validated['assigned_to']
         );
 
         $newStatus = $validated['status'] ?? $task->status;
-        $completedAt = $newStatus === 'completed'
+        $completedAt =$newStatus === 'completed'
             ? ($task->completed_at ?? now())
             : null;
 
@@ -195,15 +191,13 @@ class TaskController extends Controller
 
         $syncResult = $task->assignees()->sync($assignedUserIds);
 
-        // Kirim notifikasi hanya kepada user yang baru ditambahkan ke task ini
         $newlyAttachedIds = collect($syncResult['attached'] ?? [])
-            ->filter(fn ($id) => (int) $id !== (int) $actor->id);
+            ->filter(fn ($id) => (int) $id !== (int)$actor->id);
 
         if ($newlyAttachedIds->isNotEmpty()) {
-            $newUsers = User::whereIn('id', $newlyAttachedIds)->get();
+            $newUsers = User::whereIn('id',$newlyAttachedIds)->get();
 
-            foreach ($newUsers as $assignee) {
-                $assignee->notify(new TaskActivityNotification(
+            foreach ($newUsers as $assignee) {$assignee->notify(new TaskActivityNotification(
                     task: $task,
                     type: 'assigned',
                     title: 'Tugas Baru Masuk',
@@ -219,7 +213,7 @@ class TaskController extends Controller
             ->with('success', 'Task berhasil diperbarui.');
     }
 
-    public function destroy(Request $request, Task $task)
+    public function destroy(Request $request, Task$task)
     {
         abort_unless(
             $task->canBeManagedBy($request->user()),
@@ -234,20 +228,35 @@ class TaskController extends Controller
             ->with('success', 'Task berhasil dihapus.');
     }
 
-    public function updateStatus(Request $request, Task $task)
+    public function updateStatus(Request $request, Task$task)
     {
+        $actor =$request->user();
+
         abort_unless(
-            $task->canUpdateStatusBy($request->user()),
+            $task->canUpdateStatusBy($actor),
             403,
             'Anda tidak memiliki izin untuk mengubah status task ini.'
         );
 
-        $validated = $request->validate([
+        $validated =$request->validate([
             'status' => 'required|in:todo,in_progress,completed,cancelled',
             'completion_note' => 'nullable|string|max:2000',
+            'attachment' => [
+                'nullable',
+                'file',
+                'max:10240',
+                'mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx,txt,zip',
+            ],
+        ], [
+            'completion_note.max' => 'Catatan penyelesaian maksimal 2000 karakter.',
+            'attachment.file' => 'Lampiran harus berupa file yang valid.',
+            'attachment.max' => 'Ukuran lampiran maksimal 10 MB.',
+            'attachment.mimes' => 'Format lampiran tidak didukung (gunakan jpg, png, webp, pdf, doc, xls, txt, atau zip).',
         ]);
 
-        $isFinishing = in_array($validated['status'], ['completed', 'cancelled'], true);
+        $isFinishing = in_array($validated['status'], ['completed', 'cancelled'], true);$hasAttachment = $isFinishing &&$request->hasFile('attachment');
+
+        $task->hasCompletionAttachment =$hasAttachment;
 
         $task->update([
             'status' => $validated['status'],
@@ -257,19 +266,41 @@ class TaskController extends Controller
                 : null,
         ]);
 
+        if ($hasAttachment) {
+            $file =$request->file('attachment');
+            $attachmentPath =$file->store('task-comments', 'local');
+
+            $defaultCaption =$validated['status'] === 'cancelled'
+                ? 'Lampiran pembatalan pekerjaan.'
+                : 'Dokumentasi penyelesaian pekerjaan.';
+
+            TaskComment::create([
+                'task_id' => $task->id,
+                'user_id' => $actor->id,
+                'comment' => filled($validated['completion_note'] ?? null)
+                    ? trim($validated['completion_note'])
+                    : $defaultCaption,
+                'is_system' => false,
+                'attachment_path' => $attachmentPath,
+                'attachment_name' => $file->getClientOriginalName(),
+                'attachment_mime' => $file->getMimeType(),
+                'attachment_size' => $file->getSize(),
+            ]);
+        }
+
         return redirect()->back()->with('success', 'Status task berhasil diperbarui.');
     }
 
-    private function validateGroupAssignees(int $groupId, array $assignedTo)
+    private function validateGroupAssignees(int $groupId, array$assignedTo)
     {
         $group = Group::with('users:id')->findOrFail($groupId);
 
-        $groupUserIds = $group->users
+        $groupUserIds =$group->users
             ->pluck('id')
-            ->map(fn ($id) => (int) $id);
+            ->map(fn ($id) => (int)$id);
 
         $assignedUserIds = collect($assignedTo)
-            ->map(fn ($id) => (int) $id);
+            ->map(fn ($id) => (int)$id);
 
         abort_if(
             $assignedUserIds->diff($groupUserIds)->isNotEmpty(),

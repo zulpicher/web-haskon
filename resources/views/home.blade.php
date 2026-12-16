@@ -33,7 +33,6 @@
                 {{-- 1. BUKU KAS --}}
                 {{-- ================================================= --}}
                 @if (Auth::user()->canAccessBukuKas())
-                    {{-- STATE: TERBUKA --}}
                     <a href="{{ route('buku-kas.dashboard') }}" class="group flex flex-col justify-between haskon-card border border-zinc-200 hover:border-zinc-900 transition duration-200 hover:-translate-y-1 hover:shadow-lg bg-white overflow-hidden relative">
                         <div>
                             <div class="h-1 bg-zinc-900 w-full"></div>
@@ -77,7 +76,6 @@
                         @endif
                     </a>
                 @else
-                    {{-- STATE: TERKUNCI (DISABLED) --}}
                     <div class="flex flex-col justify-between haskon-card border border-zinc-200 bg-zinc-50 overflow-hidden relative opacity-80 cursor-not-allowed">
                         <div>
                             <div class="h-1 bg-zinc-300 w-full"></div>
@@ -105,7 +103,6 @@
                         </div>
                     </div>
                 @endif
-
 
                 {{-- ================================================= --}}
                 {{-- 2. TASK MANAGEMENT --}}
@@ -162,38 +159,88 @@
                     </div>
                 </a>
 
-
                 {{-- ================================================= --}}
-                {{-- 3. MODUL MENDATANG (PLACEHOLDER RAPI) --}}
+                {{-- 3. DAILY REPORT --}}
                 {{-- ================================================= --}}
-                <div class="flex flex-col justify-between haskon-card border border-dashed border-zinc-300 bg-zinc-50/70 overflow-hidden relative">
+                <a href="{{ route('daily-reports.index') }}" class="group flex flex-col justify-between haskon-card border border-zinc-200 hover:border-zinc-900 transition duration-200 hover:-translate-y-1 hover:shadow-lg bg-white overflow-hidden relative">
                     <div>
-                        <div class="h-1 bg-amber-400/60 w-full"></div>
+                        <div class="h-1 bg-zinc-900 w-full"></div>
                         <div class="p-6 pb-0">
-                            <div class="flex items-start gap-4">
-                                <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-zinc-200/80 text-zinc-500 flex items-center justify-center border border-zinc-300/80">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+                            <div class="flex items-start justify-between gap-4">
+                                <div class="flex items-start gap-4">
+                                    <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-zinc-900 text-amber-400 flex items-center justify-center shadow-xs border border-zinc-800">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-bold text-zinc-900 group-hover:text-zinc-950 transition">Daily Report</h3>
+                                        <p class="mt-0.5 text-sm text-zinc-500">Catat progres harian, kendala lapangan, dan dokumentasi.</p>
+                                    </div>
                                 </div>
-                                <div>
-                                    <h3 class="text-lg font-bold text-zinc-700">Modul Operasional</h3>
-                                    <p class="mt-0.5 text-sm text-zinc-500">Ruang ekspansi sistem internal PT HASKON CITRA PERDANA berikutnya.</p>
+                                <div class="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-400 group-hover:bg-zinc-900 group-hover:text-white transition flex-shrink-0">
+                                    <svg class="w-4 h-4 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <div class="p-6 pt-5">
-                        <div class="pt-5 border-t border-zinc-200/80 flex items-center justify-between">
-                            <span class="text-xs font-medium text-zinc-400">Status Modul</span>
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white text-zinc-600 border border-zinc-200 shadow-2xs">
-                                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                                Segera Hadir
-                            </span>
+                        <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-100">
+                            @if ($dailyReportSummary['is_admin'])
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Lapor Hari Ini</p>
+                                    @if ($dailyReportSummary['unreviewed'] > 0)
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
+                                            {{ $dailyReportSummary['unreviewed'] }} belum diperiksa
+                                        </span>
+                                    @endif
+                                </div>
+
+                                <p class="mt-1 text-2xl font-black text-zinc-900">
+                                    {{ $dailyReportSummary['today_submitted'] }}
+                                    <span class="text-sm font-semibold text-zinc-500">/ {{ $dailyReportSummary['total_employees'] }} karyawan</span>
+                                </p>
+
+                                <div class="mt-3 pt-3 border-t border-zinc-200/80 flex items-center justify-between text-xs">
+                                    <span class="font-medium text-zinc-600">
+                                        Bulan ini: <strong>{{ $dailyReportSummary['monthly_total'] }} laporan</strong>
+                                    </span>
+                                    <span class="font-semibold text-amber-700">Pantau Tim &rarr;</span>
+                                </div>
+                            @else
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Status Hari Ini</p>
+                                    @if ($dailyReportSummary['has_reported_today'])
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">
+                                            Tercatat
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
+                                            Wajib Isi
+                                        </span>
+                                    @endif
+                                </div>
+
+                                <p class="mt-1 text-2xl font-black {{ $dailyReportSummary['has_reported_today'] ? 'text-emerald-600' : 'text-zinc-900' }}">
+                                    {{ $dailyReportSummary['has_reported_today'] ? 'Sudah Lapor' : 'Belum Lapor' }}
+                                </p>
+
+                                <div class="mt-3 pt-3 border-t border-zinc-200/80 flex items-center justify-between text-xs">
+                                    <span class="font-medium text-zinc-600">
+                                        Bulan ini: <strong>{{ $dailyReportSummary['monthly_total'] }}</strong>
+                                    </span>
+                                    <span class="font-medium text-emerald-700 flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                        Diperiksa: <strong>{{ $dailyReportSummary['reviewed_total'] }}</strong>
+                                    </span>
+                                </div>
+                            @endif
                         </div>
                     </div>
-                </div>
+                </a>
 
             </div>
         </div>
     </div>
 </x-app-layout>
+
+

@@ -27,12 +27,13 @@
             </button>
         </div>
 
-        <form method="POST" :action="statusAction" class="p-6 space-y-4">
+        <form method="POST" :action="statusAction" enctype="multipart/form-data" class="p-6 space-y-4">
             @csrf
             @method('PATCH')
 
             <input type="hidden" name="status" :value="pendingStatus">
 
+            {{-- Input Catatan --}}
             <div>
                 <label class="block text-sm font-semibold text-zinc-800 mb-1.5">
                     <span x-text="pendingStatus === 'completed' ? 'Catatan Penyelesaian (Opsional)' : 'Alasan Pembatalan'"></span>
@@ -47,8 +48,24 @@
                         : 'Tuliskan alasan pembatalan task ini...'"
                     class="w-full rounded-xl border-zinc-300 focus:border-amber-400 focus:ring-amber-400 text-sm"
                 ></textarea>
-                <p class="mt-1.5 text-xs text-zinc-500">
-                    Catatan ini otomatis terekam pada detail pekerjaan dan riwayat aktivitas. Lampiran foto atau berkas dapat diunggah melalui ikon <strong>Diskusi & Dokumentasi</strong>.
+            </div>
+
+            {{-- Input Upload Bukti / Dokumentasi (Muncul saat pilih Completed) --}}
+            <div x-show="pendingStatus === 'completed'" class="rounded-xl bg-zinc-50 border border-zinc-200/90 p-3.5">
+                <label for="status-note-attachment" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1.5">
+                    Lampiran Bukti / Dokumentasi (Opsional)
+                </label>
+
+                <input
+                    id="status-note-attachment"
+                    type="file"
+                    name="attachment"
+                    accept="image/jpeg,image/png,image/webp,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip"
+                    :disabled="pendingStatus !== 'completed'"
+                    class="w-full text-xs text-zinc-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-900 file:text-amber-400 hover:file:bg-zinc-800 cursor-pointer"
+                >
+                <p class="mt-1.5 text-[11px] text-zinc-500">
+                    Maks. 10 MB (JPG, PNG, WEBP, PDF, DOC, XLS, ZIP). File otomatis tersimpan ke ruang <strong>Diskusi & Dokumentasi</strong>.
                 </p>
             </div>
 
@@ -66,7 +83,7 @@
                     :class="pendingStatus === 'completed'
                         ? 'bg-emerald-600 hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-500'
                         : 'bg-rose-600 hover:bg-rose-700 focus:ring-2 focus:ring-rose-500'"
-                    x-text="pendingStatus === 'completed' ? 'Tandai Selesai' : 'Batalkan Task'"
+                    x-text="pendingStatus === 'completed' ? 'Simpan & Selesaikan' : 'Batalkan Task'"
                 ></button>
             </div>
         </form>

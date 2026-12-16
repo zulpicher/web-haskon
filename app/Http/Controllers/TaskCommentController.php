@@ -30,14 +30,14 @@ class TaskCommentController extends Controller
                 'nullable',
                 'file',
                 'max:10240',
-                'mimes:jpg,jpeg,png,pdf,doc,docx,xls,xlsx,txt,zip',
+                'mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx,txt,zip',
             ],
         ], [
             'comment.required' => 'Komentar wajib diisi.',
             'comment.max' => 'Komentar maksimal 5000 karakter.',
             'attachment.file' => 'Lampiran harus berupa file yang valid.',
             'attachment.max' => 'Ukuran lampiran maksimal 10 MB.',
-            'attachment.mimes' => 'Format lampiran tidak didukung.',
+            'attachment.mimes' => 'Format lampiran tidak didukung (gunakan jpg, png, webp, pdf, doc, xls, txt, atau zip).',
         ]);
 
         $attachmentPath = null;
@@ -65,7 +65,6 @@ class TaskCommentController extends Controller
             'attachment_size' => $attachmentSize,
         ]);
 
-        // Kirim In-App Notification ke pihak yang terlibat di task ini
         $task->loadMissing(['creator', 'assignees']);
 
         if ($task->creator && (int) $task->creator->id !== (int) $actor->id) {
@@ -73,7 +72,7 @@ class TaskCommentController extends Controller
                 task: $task,
                 type: 'commented',
                 title: 'Diskusi Baru pada Task',
-                message: "{$actor->name} mengirim komentar pada \"{$task->title}\".",
+                message: "{$actor->name} mengirim catatan pada \"{$task->title}\".",
                 actorName: $actor->name,
                 targetTab: 'sent',
             ));
@@ -85,7 +84,7 @@ class TaskCommentController extends Controller
                     task: $task,
                     type: 'commented',
                     title: 'Diskusi Baru pada Task',
-                    message: "{$actor->name} mengirim komentar pada \"{$task->title}\".",
+                    message: "{$actor->name} mengirim catatan pada \"{$task->title}\".",
                     actorName: $actor->name,
                     targetTab: 'incoming',
                 ));
@@ -94,7 +93,7 @@ class TaskCommentController extends Controller
 
         return redirect()
             ->back()
-            ->with('success', 'Komentar berhasil ditambahkan.');
+            ->with('success', 'Catatan diskusi berhasil ditambahkan.');
     }
 
     public function attachment(Request $request, TaskComment $comment)

@@ -11,12 +11,8 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
 
-            {{-- ================================================= --}}
             {{-- LEFT SIDE --}}
-            {{-- ================================================= --}}
             <div class="flex items-center">
-
-                {{-- Logo --}}
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
                         <div class="p-1 rounded-lg bg-white/10 border border-white/10 flex items-center justify-center">
@@ -30,34 +26,17 @@
 
                 {{-- Navigation Links --}}
                 <div class="hidden sm:flex sm:items-center sm:ms-10 sm:gap-2">
-
-                    {{-- Beranda --}}
                     <a
                         href="{{ route('dashboard') }}"
-                        class="
-                            inline-flex items-center px-3.5 py-2 rounded-lg
-                            text-sm font-medium transition duration-150
-                            {{ request()->routeIs('dashboard')
-                                ? 'bg-zinc-800 text-amber-400 font-semibold border border-zinc-700/80 shadow-inner'
-                                : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60'
-                            }}
-                        "
+                        class="inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-medium transition duration-150 {{ request()->routeIs('dashboard') ? 'bg-zinc-800 text-amber-400 font-semibold border border-zinc-700/80 shadow-inner' : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60' }}"
                     >
                         Beranda
                     </a>
 
-                    {{-- Buku Kas (DILINDUNGI HAK AKSES) --}}
                     @if ($navUser->canAccessBukuKas())
                         <a
                             href="{{ route('buku-kas.dashboard') }}"
-                            class="
-                                inline-flex items-center px-3.5 py-2 rounded-lg
-                                text-sm font-medium transition duration-150
-                                {{ request()->routeIs('buku-kas.*')
-                                    ? 'bg-zinc-800 text-amber-400 font-semibold border border-zinc-700/80 shadow-inner'
-                                    : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60'
-                                }}
-                            "
+                            class="inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-medium transition duration-150 {{ request()->routeIs('buku-kas.*') ? 'bg-zinc-800 text-amber-400 font-semibold border border-zinc-700/80 shadow-inner' : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60' }}"
                         >
                             Buku Kas
                         </a>
@@ -68,30 +47,33 @@
                         </span>
                     @endif
 
-                    {{-- Task Management --}}
                     <a
                         href="{{ route('tasks.index') }}"
-                        class="
-                            inline-flex items-center px-3.5 py-2 rounded-lg
-                            text-sm font-medium transition duration-150
-                            {{ request()->routeIs('tasks.*')
-                                ? 'bg-zinc-800 text-amber-400 font-semibold border border-zinc-700/80 shadow-inner'
-                                : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60'
-                            }}
-                        "
+                        class="inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-medium transition duration-150 {{ request()->routeIs('tasks.*') ? 'bg-zinc-800 text-amber-400 font-semibold border border-zinc-700/80 shadow-inner' : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60' }}"
                     >
                         Task Management
                     </a>
 
+                    <a
+                        href="{{ route('daily-reports.index') }}"
+                        class="inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-medium transition duration-150 {{ request()->routeIs('daily-reports.*') ? 'bg-zinc-800 text-amber-400 font-semibold border border-zinc-700/80 shadow-inner' : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60' }}"
+                    >
+                        Daily Report
+                    </a>
+
+                    @if ($navUser->isAdmin())
+                        <a
+                            href="{{ route('admin.groups.index') }}"
+                            class="inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-medium transition duration-150 {{ request()->routeIs('admin.groups.*') ? 'bg-zinc-800 text-amber-400 font-semibold border border-zinc-700/80 shadow-inner' : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60' }}"
+                        >
+                            Kelola Group
+                        </a>
+                    @endif
                 </div>
             </div>
 
-            {{-- ================================================= --}}
             {{-- RIGHT SIDE (DESKTOP: BELL + PROFILE) --}}
-            {{-- ================================================= --}}
             <div class="hidden sm:flex sm:items-center sm:ms-6 sm:gap-3">
-
-                {{-- Desktop Notification Bell --}}
                 <div class="relative" @click.outside="notifOpen = false">
                     <button
                         type="button"
@@ -110,7 +92,6 @@
                         @endif
                     </button>
 
-                    {{-- Dropdown Panel Notifikasi Desktop --}}
                     <div
                         x-cloak
                         x-show="notifOpen"
@@ -184,7 +165,6 @@
                     </div>
                 </div>
 
-                {{-- User Profile Dropdown --}}
                 <x-dropdown align="right" width="48" content-classes="py-1.5 bg-zinc-900 border border-zinc-700/90 rounded-xl shadow-xl">
                     <x-slot name="trigger">
                         <button class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-sm font-medium text-zinc-200 bg-zinc-800/90 hover:bg-zinc-800 hover:text-white border border-zinc-700/70 focus:outline-none focus:ring-2 focus:ring-amber-400 transition duration-150">
@@ -199,6 +179,11 @@
                     </x-slot>
 
                     <x-slot name="content">
+                        @if ($navUser->isAdmin())
+                            <x-dropdown-link :href="route('admin.groups.index')" class="text-amber-400 hover:bg-zinc-800 hover:text-amber-300 font-semibold">
+                                Kelola Group
+                            </x-dropdown-link>
+                        @endif
                         <x-dropdown-link :href="route('profile.edit')" class="text-zinc-200 hover:bg-zinc-800 hover:text-white">
                             {{ __('Profile') }}
                         </x-dropdown-link>
@@ -212,11 +197,8 @@
                 </x-dropdown>
             </div>
 
-            {{-- ================================================= --}}
-            {{-- MOBILE BUTTONS (BELL + HAMBURGER) --}}
-            {{-- ================================================= --}}
+            {{-- MOBILE BUTTONS --}}
             <div class="-me-2 flex items-center gap-1.5 sm:hidden">
-                {{-- Mobile Notification Bell --}}
                 <button
                     type="button"
                     @click="notifOpen = !notifOpen; open = false"
@@ -234,7 +216,6 @@
                     @endif
                 </button>
 
-                {{-- Hamburger Button --}}
                 <button
                     @click="open = !open; notifOpen = false"
                     class="inline-flex items-center justify-center p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-amber-400 transition duration-150"
@@ -248,9 +229,7 @@
         </div>
     </div>
 
-    {{-- ========================================================= --}}
     {{-- MOBILE NOTIFICATION DRAWER --}}
-    {{-- ========================================================= --}}
     <div
         x-cloak
         x-show="notifOpen"
@@ -303,12 +282,9 @@
         </div>
     </div>
 
-    {{-- ========================================================= --}}
     {{-- MOBILE NAVIGATION --}}
-    {{-- ========================================================= --}}
     <div :class="{ 'block': open, 'hidden': !open }" class="hidden sm:hidden border-t border-zinc-800 bg-zinc-900">
         <div class="px-4 pt-3 pb-3 space-y-1">
-
             <a href="{{ route('dashboard') }}" class="block px-4 py-2.5 rounded-lg text-sm font-semibold transition {{ request()->routeIs('dashboard') ? 'bg-zinc-800 text-amber-400 border border-zinc-700/80' : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60' }}">
                 Beranda
             </a>
@@ -328,9 +304,17 @@
                 Task Management
             </a>
 
+            <a href="{{ route('daily-reports.index') }}" class="block px-4 py-2.5 rounded-lg text-sm font-semibold transition {{ request()->routeIs('daily-reports.*') ? 'bg-zinc-800 text-amber-400 border border-zinc-700/80' : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60' }}">
+                Daily Report
+            </a>
+
+            @if ($navUser->isAdmin())
+                <a href="{{ route('admin.groups.index') }}" class="block px-4 py-2.5 rounded-lg text-sm font-semibold transition {{ request()->routeIs('admin.groups.*') ? 'bg-zinc-800 text-amber-400 border border-zinc-700/80' : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60' }}">
+                    Kelola Group
+                </a>
+            @endif
         </div>
 
-        {{-- Mobile User --}}
         <div class="pt-4 pb-3 border-t border-zinc-800">
             <div class="px-4">
                 <div class="flex items-center gap-3">

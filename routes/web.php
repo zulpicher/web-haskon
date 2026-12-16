@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\GroupController;
 use App\Http\Controllers\BukuKasController;
+use App\Http\Controllers\DailyReportController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
@@ -64,6 +65,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/tasks/comments/{comment}/attachment', [TaskCommentController::class, 'attachment'])->name('tasks.comments.attachment');
     Route::delete('/tasks/comments/{comment}', [TaskCommentController::class, 'destroy'])->name('tasks.comments.destroy');
     Route::patch('/tasks/{task}/status', [TaskController::class, 'updateStatus'])->name('tasks.status.update');
+
+    /*Modul Daily Report*/
+    Route::resource('daily-reports', DailyReportController::class)
+        ->parameters(['daily-reports' => 'dailyReport'])
+        ->only(['index', 'store', 'update', 'destroy']);
+    Route::patch('/daily-reports/{dailyReport}/review', [DailyReportController::class, 'toggleReview'])
+        ->name('daily-reports.review');
+    Route::get('/daily-reports/attachments/{attachment}', [DailyReportController::class, 'showAttachment'])
+        ->name('daily-reports.attachments.show');
 
     /*In-App Notifications*/
     Route::get('/notifications/{id}/read', [NotificationController::class, 'read'])

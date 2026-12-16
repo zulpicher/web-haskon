@@ -12,6 +12,12 @@ class Task extends Model
 {
     use SoftDeletes;
 
+    /**
+     * Penanda sementara saat updateStatus disertai unggahan file bukti,
+     * agar catatan tidak tertulis ganda di log sistem dan kartu dokumentasi.
+     */
+    public bool $hasCompletionAttachment = false;
+
     protected $fillable = [
         'title',
         'description',
@@ -59,19 +65,11 @@ class Task extends Model
             && ! in_array($this->status, ['completed', 'cancelled']);
     }
 
-    /**
-     * Otorisasi Edit & Hapus (Opsi 1A):
-     * Hanya Pembuat Task (Pengirim) atau Admin.
-     */
     public function canBeManagedBy(User $user): bool
     {
         return $user->isAdmin() || (int) $this->created_by === (int) $user->id;
     }
 
-    /**
-     * Otorisasi Ubah Status:
-     * Hanya Penerima Tugas (Assignee) atau Admin.
-     */
     public function canUpdateStatusBy(User $user): bool
     {
         if ($user->isAdmin()) {
@@ -85,10 +83,6 @@ class Task extends Model
         return $this->assignees()->where('users.id', $user->id)->exists();
     }
 
-    /**
-     * Otorisasi Akses Diskusi & Lampiran:
-     * Hanya Admin, Pembuat Task (Pengirim), atau Penerima Tugas (Assignee).
-     */
     public function canBeAccessedBy(User $user): bool
     {
         if ($user->isAdmin() || (int) $this->created_by === (int) $user->id) {

@@ -12,7 +12,7 @@ class TaskActivityNotification extends Notification
 
     public function __construct(
         private Task $task,
-        private string $type, // 'assigned', 'status_changed', 'commented'
+        private string $type, // 'assigned' | 'status_changed' | 'commented'
         private string $title,
         private string $message,
         private string $actorName,
@@ -26,6 +26,8 @@ class TaskActivityNotification extends Notification
 
     public function toDatabase(object $notifiable): array
     {
+        $isAdmin = method_exists($notifiable, 'isAdmin') && $notifiable->isAdmin();
+
         return [
             'task_id' => $this->task->id,
             'task_title' => $this->task->title,
@@ -34,8 +36,9 @@ class TaskActivityNotification extends Notification
             'message' => $this->message,
             'actor_name' => $this->actorName,
             'url' => route('tasks.index', [
-                'tab' => $notifiable->isAdmin() ? 'all' : $this->targetTab,
-                'search' => $this->task->title,
+                'tab' => $isAdmin ? 'all' : $this->targetTab,
+                'task_id' => $this->task->id,
+                'open' => $this->type === 'commented' ? 'comments' : 'detail',
             ]),
         ];
     }
