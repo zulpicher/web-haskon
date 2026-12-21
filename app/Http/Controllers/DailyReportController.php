@@ -80,7 +80,6 @@ class DailyReportController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        // Data laporan hari ini milik user yang sedang login
         $myTodayReport = DailyReport::with('attachments')
             ->where('user_id', $user->id)
             ->whereDate('report_date', today())
@@ -89,7 +88,6 @@ class DailyReportController extends Controller
         $startOfMonth = now()->startOfMonth();
         $endOfMonth = now()->endOfMonth();
 
-        // Ringkasan Statistik (Menyesuaikan Role Admin vs Karyawan)
         if ($isAdmin) {
             $employeeBase = User::where('role', '!=', 'admin');
             if ((clone $employeeBase)->count() === 0) {
@@ -133,7 +131,6 @@ class DailyReportController extends Controller
             $users = collect();
         }
 
-        // Daftar task aktif / selesai hari ini untuk fitur "Tarik Task Hari Ini"
         $todayTasks = Task::whereHas(
             'assignees',
             fn (Builder $q) => $q->where('users.id', $user->id)
@@ -176,7 +173,7 @@ class DailyReportController extends Controller
 
         return redirect()
             ->route('daily-reports.index')
-            ->with('success', 'Daily report berhasil disimpan.');
+            ->with('success', 'Daily report saved successfully.');
     }
 
     public function update(DailyReportRequest $request, DailyReport $dailyReport)
@@ -184,7 +181,7 @@ class DailyReportController extends Controller
         abort_unless(
             $dailyReport->canBeModifiedBy($request->user()),
             403,
-            'Laporan ini sudah terkunci atau Anda tidak memiliki izin untuk mengeditnya.'
+            'This report is locked or you do not have permission to edit it.'
         );
 
         $validated = $request->validated();
@@ -197,7 +194,6 @@ class DailyReportController extends Controller
             'next_plan' => $validated['next_plan'] ?? null,
         ]);
 
-        // Hapus lampiran lama yang dicentang untuk dihapus saat edit
         if (! empty($validated['remove_attachments'])) {
             $attachmentsToDelete = $dailyReport->attachments()
                 ->whereIn('id', $validated['remove_attachments'])
@@ -215,7 +211,7 @@ class DailyReportController extends Controller
 
         return redirect()
             ->back()
-            ->with('success', 'Daily report berhasil diperbarui.');
+            ->with('success', 'Daily report updated successfully.');
     }
 
     public function destroy(Request $request, DailyReport $dailyReport)
@@ -223,7 +219,7 @@ class DailyReportController extends Controller
         abort_unless(
             $dailyReport->canBeModifiedBy($request->user()),
             403,
-            'Laporan ini sudah terkunci atau Anda tidak memiliki izin untuk menghapusnya.'
+            'This report is locked or you do not have permission to delete it.'
         );
 
         $dailyReport->loadMissing('attachments');
@@ -238,7 +234,7 @@ class DailyReportController extends Controller
 
         return redirect()
             ->back()
-            ->with('success', 'Daily report berhasil dihapus.');
+            ->with('success', 'Daily report deleted successfully.');
     }
 
     public function toggleReview(Request $request, DailyReport $dailyReport)
@@ -248,7 +244,7 @@ class DailyReportController extends Controller
         abort_unless(
             $actor->isAdmin(),
             403,
-            'Hanya Admin yang dapat menandai pemeriksaan laporan.'
+            'Only administrators can review daily reports.'
         );
 
         if ($dailyReport->isReviewed()) {
@@ -259,7 +255,7 @@ class DailyReportController extends Controller
 
             return redirect()
                 ->back()
-                ->with('success', 'Status pemeriksaan laporan dibatalkan.');
+                ->with('success', 'Report marked as pending review.');
         }
 
         $dailyReport->update([
@@ -269,25 +265,25 @@ class DailyReportController extends Controller
 
         return redirect()
             ->back()
-            ->with('success', 'Laporan ditandai sudah diperiksa.');
+            ->with('success', 'Report marked as reviewed.');
     }
 
     public function showAttachment(Request $request, DailyReportAttachment $attachment)
     {
         $report = $attachment->dailyReport;
 
-        abort_if(! $report, 404, 'Laporan tidak ditemukan.');
+        abort_if(! $report, 404, 'Report not found.');
 
         abort_unless(
             $report->canBeViewedBy($request->user()),
             403,
-            'Anda tidak memiliki izin untuk melihat lampiran ini.'
+            'You do not have permission to view this attachment.'
         );
 
         abort_unless(
             Storage::disk('local')->exists($attachment->file_path),
             404,
-            'File foto tidak ditemukan di penyimpanan.'
+            'Photo file could not be found in storage.'
         );
 
         $fullPath = Storage::disk('local')->path($attachment->file_path);

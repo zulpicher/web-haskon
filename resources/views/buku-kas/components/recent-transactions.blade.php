@@ -1,5 +1,5 @@
 {{-- ================================================= --}}
-{{-- TRANSAKSI TERBARU --}}
+{{-- RECENT TRANSACTIONS --}}
 {{-- ================================================= --}}
 
 <div class="haskon-card bg-white border border-slate-200/90 overflow-hidden">
@@ -14,10 +14,10 @@
                 </div>
                 <div>
                     <h3 class="text-base font-bold text-slate-900 tracking-tight">
-                        Transaksi Terbaru
+                        Recent Transactions
                     </h3>
                     <p class="text-xs text-slate-500">
-                        Lima transaksi terakhir pada buku kas
+                        Latest 5 entries in the cash book
                     </p>
                 </div>
             </div>
@@ -27,7 +27,7 @@
                 @click="openHistory()"
                 class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-blue-50/90 hover:bg-blue-600 hover:text-white text-blue-700 border border-blue-200/80 transition duration-150 cursor-pointer"
             >
-                Lihat Semua
+                View All
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                 </svg>
@@ -41,19 +41,19 @@
                 <thead class="bg-slate-50/90">
                     <tr>
                         <th class="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                            Tanggal
+                            Date
                         </th>
                         <th class="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                            Keterangan
+                            Description
                         </th>
                         <th class="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                            Jenis
+                            Type
                         </th>
                         <th class="px-5 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                            Jumlah
+                            Amount
                         </th>
                         <th class="px-5 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                            Aksi
+                            Actions
                         </th>
                     </tr>
                 </thead>
@@ -67,8 +67,8 @@
                                 'dateFormatted' => $transaction->transaction_date->format('d/m/Y'),
                                 'type' => $transaction->type,
                                 'typeLabel' => $transaction->type === 'income'
-                                    ? 'Pemasukan'
-                                    : 'Pengeluaran',
+                                    ? 'Cash In'
+                                    : 'Cash Out',
                                 'description' => $transaction->description,
                                 'amount' => (string) $transaction->amount,
                                 'amountFormatted' => 'Rp' . number_format($transaction->amount, 0, ',', '.'),
@@ -79,48 +79,48 @@
                         @endphp
 
                         <tr class="transition hover:bg-blue-50/30">
-                            {{-- Tanggal --}}
+                            {{-- Date --}}
                             <td class="whitespace-nowrap px-5 py-3.5 text-xs font-medium text-slate-500">
                                 {{ $transaction->transaction_date->format('d/m/Y') }}
                             </td>
 
-                            {{-- Keterangan --}}
+                            {{-- Description --}}
                             <td class="px-5 py-3.5 text-sm font-semibold text-slate-900">
                                 <div class="max-w-xs truncate">
                                     {{ $transaction->description }}
                                 </div>
                             </td>
 
-                            {{-- Jenis --}}
+                            {{-- Type --}}
                             <td class="whitespace-nowrap px-5 py-3.5">
                                 @if ($transaction->type === 'income')
                                     <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200/80">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                        Pemasukan
+                                        Cash In
                                     </span>
                                 @else
                                     <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 border border-rose-200/80">
                                         <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                                        Pengeluaran
+                                        Cash Out
                                     </span>
                                 @endif
                             </td>
 
-                            {{-- Jumlah --}}
+                            {{-- Amount --}}
                             <td class="whitespace-nowrap px-5 py-3.5 text-right text-sm font-bold {{ $transaction->type === 'income' ? 'text-emerald-600' : 'text-rose-600' }}">
                                 {{ $transaction->type === 'income' ? '+' : '-' }}
                                 Rp{{ number_format($transaction->amount, 0, ',', '.') }}
                             </td>
 
-                            {{-- Aksi --}}
+                            {{-- Actions --}}
                             <td class="whitespace-nowrap px-5 py-3.5">
                                 <div class="flex items-center justify-end gap-1.5">
-                                    {{-- Detail --}}
+                                    {{-- Details --}}
                                     <button
                                         type="button"
                                         @click="openDetail(@js($transactionData))"
                                         class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white text-slate-600 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 border border-slate-200/90 transition duration-150 cursor-pointer"
-                                        title="Detail"
+                                        title="Details"
                                     >
                                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -141,12 +141,12 @@
                                         </svg>
                                     </button>
 
-                                    {{-- Hapus --}}
+                                    {{-- Delete --}}
                                     <button
                                         type="button"
                                         @click="openDelete(@js($transactionData))"
                                         class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white border border-rose-200/90 transition duration-150 cursor-pointer"
-                                        title="Hapus"
+                                        title="Delete"
                                     >
                                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-7 0h8" />
@@ -168,14 +168,14 @@
                 </svg>
             </div>
             <p class="text-sm font-medium text-slate-600">
-                Belum ada transaksi.
+                No transactions recorded yet.
             </p>
             <button
                 type="button"
                 @click="openAdd()"
                 class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700 transition cursor-pointer"
             >
-                Tambahkan transaksi pertama &rarr;
+                Add first transaction &rarr;
             </button>
         </div>
     @endif

@@ -12,14 +12,14 @@
 @endphp
 
 <div class="mt-5 sm:mt-6 haskon-card overflow-hidden">
-    {{-- Tab Navigasi Scope Task --}}
+    {{-- Task Scope Tabs --}}
     <div class="px-4 sm:px-5 pt-3 sm:pt-3.5 border-b border-slate-200/80 bg-slate-50/70 flex items-center gap-1.5 sm:gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         @if (auth()->user()->isAdmin())
             <a
                 href="{{ route('tasks.index', array_merge(request()->except(['page', 'task_id', 'open']), ['tab' => 'all'])) }}"
                 class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap transition {{ $activeTab === 'all' ? 'border-blue-600 text-blue-700 bg-white rounded-t-xl' : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 rounded-t-xl' }}"
             >
-                Semua Task
+                All Tasks
                 <span class="px-2 py-0.5 text-[11px] sm:text-xs font-bold rounded-full {{ $activeTab === 'all' ? 'bg-blue-600 text-white' : 'bg-slate-200/80 text-slate-600' }}">
                     {{ $allCount }}
                 </span>
@@ -30,7 +30,7 @@
             href="{{ route('tasks.index', array_merge(request()->except(['page', 'task_id', 'open']), ['tab' => 'incoming'])) }}"
             class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap transition {{ $activeTab === 'incoming' ? 'border-blue-600 text-blue-700 bg-white rounded-t-xl' : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 rounded-t-xl' }}"
         >
-            Tugas Masuk
+            Assigned to Me
             <span class="px-2 py-0.5 text-[11px] sm:text-xs font-bold rounded-full {{ $activeTab === 'incoming' ? 'bg-blue-600 text-white' : 'bg-slate-200/80 text-slate-600' }}">
                 {{ $incomingCount }}
             </span>
@@ -40,14 +40,14 @@
             href="{{ route('tasks.index', array_merge(request()->except(['page', 'task_id', 'open']), ['tab' => 'sent'])) }}"
             class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap transition {{ $activeTab === 'sent' ? 'border-blue-600 text-blue-700 bg-white rounded-t-xl' : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 rounded-t-xl' }}"
         >
-            Tugas Terkirim
+            Created by Me
             <span class="px-2 py-0.5 text-[11px] sm:text-xs font-bold rounded-full {{ $activeTab === 'sent' ? 'bg-blue-600 text-white' : 'bg-slate-200/80 text-slate-600' }}">
                 {{ $sentCount }}
             </span>
         </a>
     </div>
 
-    {{-- Header Card --}}
+    {{-- Card Header --}}
     <div class="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200/80 bg-white flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
             <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 shadow-2xs flex-shrink-0">
@@ -58,34 +58,34 @@
             <div class="min-w-0">
                 <h3 class="font-bold text-slate-900 truncate">
                     @if ($activeTab === 'incoming')
-                        Daftar Tugas Masuk
+                        Tasks Assigned to Me
                     @elseif ($activeTab === 'sent')
-                        Daftar Tugas Terkirim
+                        Tasks Created by Me
                     @else
-                        Daftar Seluruh Pekerjaan
+                        All Company Tasks
                     @endif
                 </h3>
                 <p class="text-xs font-medium text-slate-500 mt-0.5 truncate">
-                    Klik judul task untuk rincian pekerjaan, atau ikon pesan untuk diskusi & dokumentasi.
+                    Tap a task title for details, or the chat icon for discussion & files.
                 </p>
             </div>
         </div>
         <span class="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-xs font-semibold text-blue-700 flex-shrink-0">
-            {{ $tasks->total() }} task
+            {{ $tasks->total() }} {{ \Illuminate\Support\Str::plural('task', $tasks->total()) }}
         </span>
     </div>
 
-    {{-- Indikator Deep-Link Notifikasi --}}
+    {{-- Notification Deep-Link Banner --}}
     @if (request()->filled('task_id'))
         <div class="px-4 sm:px-5 py-2.5 bg-blue-50/80 border-b border-blue-200/80 flex items-center justify-between gap-2 text-xs">
             <span class="font-medium text-blue-900">
-                Menampilkan task spesifik dari notifikasi.
+                Showing specific task from notification.
             </span>
             <a
                 href="{{ route('tasks.index', ['tab' => $activeTab]) }}"
                 class="font-bold text-blue-700 hover:text-blue-800 underline whitespace-nowrap"
             >
-                Tampilkan semua task &rarr;
+                Show all tasks &rarr;
             </a>
         </div>
     @endif
@@ -111,13 +111,13 @@
                         name="search"
                         value="{{ request('search') }}"
                         @focus="filterOpen = true"
-                        placeholder="Cari task (klik untuk opsi filter)..."
+                        placeholder="Search tasks (click for filters)..."
                         class="w-full h-10 pl-9 pr-8 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 placeholder-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
                     >
                     @if (request()->filled('search'))
                         <a
                             href="{{ route('tasks.index', request()->except(['search', 'page', 'task_id', 'open'])) }}"
-                            title="Hapus kata kunci"
+                            title="Clear search"
                             class="absolute inset-y-0 right-0 flex items-center pr-2.5 text-slate-400 hover:text-slate-700"
                         >
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -125,11 +125,11 @@
                     @endif
                 </div>
 
-                {{-- Tombol Toggle Filter Lanjutan --}}
+                {{-- Advanced Filters Toggle --}}
                 <button
                     type="button"
                     @click="filterOpen = !filterOpen"
-                    title="Filter Lanjutan"
+                    title="Filters"
                     class="relative inline-flex items-center justify-center h-10 px-3 rounded-xl border text-xs font-semibold transition flex-shrink-0 cursor-pointer"
                     :class="filterOpen || {{ $activeFilterCount > 0 ? 'true' : 'false' }}
                         ? 'border-blue-300 bg-blue-50 text-blue-700'
@@ -138,7 +138,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
                     </svg>
-                    <span class="hidden sm:inline ml-1.5">Filter</span>
+                    <span class="hidden sm:inline ml-1.5">Filters</span>
 
                     @if ($activeFilterCount > 0)
                         <span class="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-blue-600 text-white text-[10px] font-extrabold">
@@ -151,13 +151,13 @@
                     type="submit"
                     class="inline-flex items-center justify-center h-10 px-4 rounded-xl bg-blue-600 text-white text-xs sm:text-sm font-semibold hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 transition shadow-2xs flex-shrink-0 cursor-pointer"
                 >
-                    Cari
+                    Search
                 </button>
 
                 @if ($activeFilterCount > 0)
                     <a
                         href="{{ route('tasks.index', ['tab' => $activeTab]) }}"
-                        title="Reset Filter"
+                        title="Reset Filters"
                         class="inline-flex items-center justify-center h-10 px-3 rounded-xl border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-600 hover:bg-rose-100 transition flex-shrink-0"
                     >
                         Reset
@@ -165,7 +165,7 @@
                 @endif
             </div>
 
-            {{-- Panel Filter Lipat --}}
+            {{-- Collapsible Filter Panel --}}
             <div
                 x-cloak
                 x-show="filterOpen"
@@ -178,7 +178,7 @@
                     <div>
                         <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Status</label>
                         <select name="status" class="w-full py-2 px-3 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
-                            <option value="">Semua Status</option>
+                            <option value="">All Statuses</option>
                             <option value="todo" {{ request('status') === 'todo' ? 'selected' : '' }}>To Do</option>
                             <option value="in_progress" {{ request('status') === 'in_progress' ? 'selected' : '' }}>In Progress</option>
                             <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Completed</option>
@@ -187,9 +187,9 @@
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Prioritas</label>
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Priority</label>
                         <select name="priority" class="w-full py-2 px-3 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
-                            <option value="">Semua Prioritas</option>
+                            <option value="">All Priorities</option>
                             <option value="urgent" {{ request('priority') === 'urgent' ? 'selected' : '' }}>Urgent</option>
                             <option value="high" {{ request('priority') === 'high' ? 'selected' : '' }}>High</option>
                             <option value="medium" {{ request('priority') === 'medium' ? 'selected' : '' }}>Medium</option>
@@ -198,9 +198,9 @@
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Group / Divisi</label>
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Group / Department</label>
                         <select name="group_id" class="w-full py-2 px-3 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
-                            <option value="">Semua Group</option>
+                            <option value="">All Groups</option>
                             @foreach ($groups as $group)
                                 <option value="{{ $group->id }}" {{ (string) request('group_id') === (string) $group->id ? 'selected' : '' }}>
                                     {{ $group->name }}
@@ -216,7 +216,7 @@
                         @click="filterOpen = false"
                         class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
                     >
-                        Tutup Opsi Filter &#9650;
+                        Hide Filters &#9650;
                     </button>
 
                     <div class="flex items-center gap-2">
@@ -225,14 +225,14 @@
                                 href="{{ route('tasks.index', ['tab' => $activeTab]) }}"
                                 class="inline-flex items-center justify-center px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
                             >
-                                Reset Semua
+                                Reset All
                             </a>
                         @endif
                         <button
                             type="submit"
                             class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition cursor-pointer"
                         >
-                            Terapkan Filter
+                            Apply Filters
                         </button>
                     </div>
                 </div>
@@ -249,27 +249,27 @@
             </div>
 
             @if ($hasAnyQuery)
-                <p class="font-semibold text-slate-800">Tidak ada task yang sesuai filter</p>
+                <p class="font-semibold text-slate-800">No tasks match your filters</p>
                 <p class="text-xs text-slate-500 mt-1">
-                    Coba ubah kata kunci pencarian atau klik
-                    <a href="{{ route('tasks.index', ['tab' => $activeTab]) }}" class="font-semibold text-blue-600 hover:underline">Reset filter</a>.
+                    Try adjusting your search keywords or
+                    <a href="{{ route('tasks.index', ['tab' => $activeTab]) }}" class="font-semibold text-blue-600 hover:underline">reset all filters</a>.
                 </p>
             @else
                 <p class="font-semibold text-slate-800">
                     @if ($activeTab === 'incoming')
-                        Belum ada tugas masuk untuk Anda
+                        No tasks assigned to you yet
                     @elseif ($activeTab === 'sent')
-                        Anda belum mengirim task apa pun
+                        You haven't created any tasks yet
                     @else
-                        Belum ada task
+                        No tasks found
                     @endif
                 </p>
-                <p class="text-xs text-slate-500 mt-1">Klik <span class="font-semibold text-blue-600">Tambah Task</span> untuk membuat task baru.</p>
+                <p class="text-xs text-slate-500 mt-1">Click <span class="font-semibold text-blue-600">New Task</span> to create one.</p>
             @endif
         </div>
     @else
         {{-- ========================================================= --}}
-        {{-- 1. TAMPILAN MOBILE: CARD LIST (< 768px / md:hidden) --}}
+        {{-- 1. MOBILE VIEW: CARD LIST (< 768px / md:hidden) --}}
         {{-- ========================================================= --}}
         <div class="md:hidden divide-y divide-slate-200/80">
             @foreach ($tasks as $task)
@@ -316,23 +316,23 @@
                             <h4 class="font-bold text-base text-slate-900 group-hover/title:text-blue-700 leading-snug line-clamp-2">
                                 {{ $task->title }}
                             </h4>
-                            <span class="text-[11px] font-semibold text-blue-600 flex-shrink-0 mt-0.5">Rincian &rarr;</span>
+                            <span class="text-[11px] font-semibold text-blue-600 flex-shrink-0 mt-0.5">Details &rarr;</span>
                         </div>
 
                         <p class="mt-1 text-xs text-slate-500">
-                            Dari: <strong class="font-semibold text-slate-700">{{ $task->creator?->name ?? '-' }}</strong>
+                            From: <strong class="font-semibold text-slate-700">{{ $task->creator?->name ?? '-' }}</strong>
                         </p>
 
                         @if ($task->completion_note)
                             <p class="mt-1.5 text-xs font-medium px-2.5 py-1 rounded-md truncate {{ $task->status === 'cancelled' ? 'bg-rose-50 text-rose-700 border border-rose-200/70' : 'bg-emerald-50 text-emerald-700 border border-emerald-200/70' }}">
-                                Catatan: {{ $task->completion_note }}
+                                Note: {{ $task->completion_note }}
                             </p>
                         @endif
                     </div>
 
                     <div class="grid grid-cols-2 gap-2.5 rounded-xl bg-slate-50/80 border border-slate-200/80 p-2.5 text-xs">
                         <div class="min-w-0">
-                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Penerima</span>
+                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Assignees</span>
                             @if ($task->assignees->isNotEmpty())
                                 <div class="mt-1 flex items-center gap-1.5">
                                     <div class="flex -space-x-1.5 flex-shrink-0">
@@ -357,7 +357,7 @@
                         </div>
 
                         <div>
-                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Deadline</span>
+                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Due Date</span>
                             @if ($task->due_date)
                                 <div class="mt-1 inline-flex items-center gap-1 {{ $isOverdue ? 'font-semibold text-rose-600' : 'font-medium text-slate-800' }}">
                                     <svg class="w-3.5 h-3.5 {{ $isOverdue ? 'text-rose-500' : 'text-slate-400' }} flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -366,7 +366,7 @@
                                     {{ $task->due_date->format('d M Y') }}
                                 </div>
                             @else
-                                <span class="mt-1 block text-slate-400">Tanpa deadline</span>
+                                <span class="mt-1 block text-slate-400">No due date</span>
                             @endif
                         </div>
                     </div>
@@ -405,7 +405,7 @@
                             <button
                                 type="button"
                                 @click="openComments({{ $task->id }})"
-                                title="Diskusi & Dokumentasi"
+                                title="Discussion & Files"
                                 class="relative inline-flex items-center justify-center w-9 h-9 rounded-xl border transition {{ $commentCount > 0 ? 'border-blue-200 bg-blue-50 text-blue-600 active:bg-blue-600 active:text-white' : 'border-slate-200 bg-white text-slate-600 active:bg-blue-50 active:text-blue-600' }}"
                             >
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
@@ -429,7 +429,7 @@
                                 <button
                                     type="button"
                                     @click="openDelete({{ $task->id }})"
-                                    title="Hapus"
+                                    title="Delete"
                                     class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-rose-200 bg-rose-50 text-rose-600 active:bg-rose-600 active:text-white transition"
                                 >
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
@@ -442,17 +442,17 @@
         </div>
 
         {{-- ========================================================= --}}
-        {{-- 2. TAMPILAN TABLET & DESKTOP: TABEL (>= 768px / hidden md:block) --}}
+        {{-- 2. TABLET & DESKTOP VIEW: TABLE (>= 768px / hidden md:block) --}}
         {{-- ========================================================= --}}
         <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-50/90 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                         <th class="px-5 py-3.5">Task</th>
-                        <th class="px-5 py-3.5">Assignee</th>
+                        <th class="px-5 py-3.5">Assignees</th>
                         <th class="px-5 py-3.5">Status</th>
-                        <th class="px-5 py-3.5">Deadline</th>
-                        <th class="px-5 py-3.5 text-right">Aksi</th>
+                        <th class="px-5 py-3.5">Due Date</th>
+                        <th class="px-5 py-3.5 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-sm bg-white">
@@ -475,7 +475,7 @@
                         <tr class="{{ $isOverdue ? 'bg-rose-50/30 hover:bg-rose-50/50' : 'hover:bg-blue-50/30' }} transition">
                             <td
                                 @click="openDetail({{ $task->id }})"
-                                title="Klik untuk melihat rincian pekerjaan"
+                                title="Click to view task details"
                                 class="px-5 py-4 cursor-pointer group/task"
                             >
                                 <div class="min-w-0 max-w-md">
@@ -489,7 +489,7 @@
                                         </span>
                                         <span class="text-slate-300">&bull;</span>
                                         <span class="text-xs text-slate-500">
-                                            Dari: <span class="font-medium text-slate-700">{{ $task->creator?->name ?? '-' }}</span>
+                                            From: <span class="font-medium text-slate-700">{{ $task->creator?->name ?? '-' }}</span>
                                         </span>
                                         <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border {{ $pColor }}">
                                             {{ $task->priority }}
@@ -498,7 +498,7 @@
 
                                     @if ($task->completion_note)
                                         <div class="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded max-w-sm truncate {{ $task->status === 'cancelled' ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700' }}">
-                                            <span class="truncate">Catatan: {{ $task->completion_note }}</span>
+                                            <span class="truncate">Note: {{ $task->completion_note }}</span>
                                         </div>
                                     @endif
                                 </div>
@@ -550,7 +550,7 @@
                                         </div>
                                     </form>
                                 @else
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold {{ $status['badge'] }} opacity-90 cursor-not-allowed" title="Hanya penerima task atau Admin yang dapat mengubah status ini.">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold {{ $status['badge'] }} opacity-90 cursor-not-allowed" title="Only assignees or administrators can update this status.">
                                         <span class="w-1.5 h-1.5 rounded-full {{ $status['dot'] }}"></span>
                                         {{ $statusLabel }}
                                     </span>
@@ -571,7 +571,7 @@
                                         </div>
                                     @endif
                                 @else
-                                    <span class="text-slate-400">Tidak ada Deadline</span>
+                                    <span class="text-slate-400">No due date</span>
                                 @endif
                             </td>
 
@@ -580,7 +580,7 @@
                                     <button
                                         type="button"
                                         @click="openComments({{ $task->id }})"
-                                        title="Diskusi & Dokumentasi"
+                                        title="Discussion & Files"
                                         class="relative inline-flex items-center justify-center w-9 h-9 rounded-xl border transition cursor-pointer {{ $commentCount > 0 ? 'border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:border-blue-600 hover:text-white' : 'border-slate-200/90 bg-white text-slate-600 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-600' }}"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
@@ -595,7 +595,7 @@
                                         <button type="button" @click="openEdit({{ $task->id }})" title="Edit" class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200/90 bg-white text-slate-600 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-600 transition cursor-pointer">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                         </button>
-                                        <button type="button" @click="openDelete({{ $task->id }})" title="Hapus" class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-rose-200/90 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:border-rose-600 hover:text-white transition cursor-pointer">
+                                        <button type="button" @click="openDelete({{ $task->id }})" title="Delete" class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-rose-200/90 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:border-rose-600 hover:text-white transition cursor-pointer">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                         </button>
                                     @endif

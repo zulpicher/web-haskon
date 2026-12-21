@@ -1,12 +1,16 @@
+@php
+    $isCoreGroup = strcasecmp($group->name, 'Finance') === 0;
+@endphp
+
 <x-app-layout>
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
                 <h2 class="text-2xl font-bold tracking-tight text-slate-900">
-                    Kelola Group: {{ $group->name }}
+                    Manage Group: {{ $group->name }}
                 </h2>
                 <p class="mt-0.5 text-sm font-medium text-slate-500">
-                    Perbarui informasi divisi dan atur daftar anggota tim.
+                    Update group details and manage team members.
                 </p>
             </div>
 
@@ -14,7 +18,7 @@
                 href="{{ route('admin.groups.index') }}"
                 class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-200/90 text-slate-700 hover:bg-slate-50 hover:border-blue-300 hover:text-blue-700 shadow-2xs transition"
             >
-                &larr; Kembali ke Group
+                &larr; Back to Groups
             </a>
         </div>
     </x-slot>
@@ -39,10 +43,10 @@
                 <div class="p-6 sm:p-8">
                     <div class="mb-6">
                         <h1 class="text-lg font-bold text-slate-900">
-                            Informasi Group
+                            Group Details
                         </h1>
                         <p class="mt-0.5 text-xs text-slate-500">
-                            Perbarui nama dan deskripsi dasar group.
+                            Update the group name and description.
                         </p>
                     </div>
 
@@ -56,7 +60,7 @@
 
                         <div>
                             <label for="name" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">
-                                Nama Group
+                                Group Name
                             </label>
                             <input
                                 id="name"
@@ -64,8 +68,12 @@
                                 type="text"
                                 value="{{ old('name', $group->name) }}"
                                 required
-                                class="block w-full rounded-xl border-slate-300 bg-white text-sm text-slate-900 shadow-2xs focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
+                                @if ($isCoreGroup) readonly @endif
+                                class="block w-full rounded-xl border-slate-300 text-sm text-slate-900 shadow-2xs focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 {{ $isCoreGroup ? 'bg-slate-50 cursor-not-allowed text-slate-600' : 'bg-white' }}"
                             >
+                            @if ($isCoreGroup)
+                                <p class="mt-1.5 text-xs text-slate-500">Core system group name is locked because it controls Cash Book access.</p>
+                            @endif
                             @error('name')
                                 <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p>
                             @enderror
@@ -73,7 +81,7 @@
 
                         <div>
                             <label for="description" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">
-                                Deskripsi
+                                Description
                             </label>
                             <textarea
                                 id="description"
@@ -91,7 +99,7 @@
                                 type="submit"
                                 class="rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white shadow-xs shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 cursor-pointer"
                             >
-                                Simpan Perubahan
+                                Save Changes
                             </button>
                         </div>
                     </form>
@@ -103,15 +111,15 @@
                 <div class="mb-6 flex items-center justify-between gap-4">
                     <div>
                         <h2 class="text-lg font-bold text-slate-900">
-                            Anggota Group
+                            Group Members
                         </h2>
                         <p class="mt-0.5 text-xs text-slate-500">
-                            Terdaftar <strong class="text-slate-800">{{ $group->users->count() }}</strong> anggota dalam group ini.
+                            <strong class="text-slate-800">{{ $group->users->count() }}</strong> {{ \Illuminate\Support\Str::plural('member', $group->users->count()) }} assigned to this group.
                         </p>
                     </div>
 
                     <span class="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-xs font-semibold text-blue-700">
-                        {{ $group->users->count() }} orang
+                        {{ $group->users->count() }} {{ \Illuminate\Support\Str::plural('member', $group->users->count()) }}
                     </span>
                 </div>
 
@@ -119,7 +127,7 @@
                 @if ($availableUsers->count())
                     <div class="mb-6 rounded-xl border border-blue-100 haskon-gradient-soft p-5">
                         <h3 class="mb-3 text-xs font-bold uppercase tracking-wider text-blue-800">
-                            Tambah Anggota ke Group Ini
+                            Add Member to Group
                         </h3>
 
                         <form
@@ -134,7 +142,7 @@
                                 required
                                 class="block flex-1 rounded-xl border-slate-300 bg-white text-sm text-slate-900 shadow-2xs focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
                             >
-                                <option value="">Pilih karyawan...</option>
+                                <option value="">Select employee...</option>
                                 @foreach ($availableUsers as $user)
                                     <option value="{{ $user->id }}">
                                         {{ $user->name }} — {{ $user->email }}
@@ -146,7 +154,7 @@
                                 type="submit"
                                 class="inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white shadow-xs shadow-blue-600/20 transition hover:bg-blue-700 cursor-pointer"
                             >
-                                + Tambah
+                                + Add Member
                             </button>
                         </form>
 
@@ -185,7 +193,7 @@
                                         <form
                                             action="{{ route('admin.groups.members.remove', [$group, $user]) }}"
                                             method="POST"
-                                            onsubmit="return confirm('Yakin ingin mengeluarkan user ini dari group?')"
+                                            onsubmit="return confirm('Remove this member from the group?')"
                                         >
                                             @csrf
                                             @method('DELETE')
@@ -194,7 +202,7 @@
                                                 type="submit"
                                                 class="rounded-xl border border-rose-200/90 bg-rose-50 px-3.5 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-600 hover:text-white cursor-pointer"
                                             >
-                                                Keluarkan
+                                                Remove
                                             </button>
                                         </form>
                                     </div>
@@ -205,10 +213,10 @@
                 @else
                     <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50/50 px-6 py-10 text-center">
                         <p class="text-sm font-bold text-slate-700">
-                            Belum ada anggota
+                            No members yet
                         </p>
                         <p class="mt-1 text-xs text-slate-500">
-                            Tambahkan karyawan di atas untuk menjadi anggota group ini.
+                            Select an employee above to add them to this group.
                         </p>
                     </div>
                 @endif

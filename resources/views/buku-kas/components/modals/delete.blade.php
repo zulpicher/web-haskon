@@ -1,5 +1,5 @@
 {{-- ========================================================= --}}
-{{-- MODAL KONFIRMASI HAPUS TRANSAKSI --}}
+{{-- DELETE TRANSACTION CONFIRMATION MODAL --}}
 {{-- ========================================================= --}}
 
 <div
@@ -34,7 +34,7 @@
         class="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
         @keydown.escape.window="closeModal()"
     >
-        {{-- Tombol Close --}}
+        {{-- Close Button --}}
         <button
             type="button"
             @click="closeModal()"
@@ -54,15 +54,15 @@
 
             <div class="flex-1">
                 <h3 class="text-lg font-bold text-slate-900">
-                    Hapus Transaksi?
+                    Delete Transaction?
                 </h3>
                 <p class="mt-1 text-xs leading-relaxed text-slate-500">
-                    Data transaksi ini akan dihapus dari sistem pembukuan kas Haskon. Tindakan ini tidak dapat dibatalkan.
+                    This entry will be removed from the Cash Book. Please confirm before proceeding.
                 </p>
             </div>
         </div>
 
-        {{-- Preview Transaksi --}}
+        {{-- Transaction Preview --}}
         <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
             <div class="mb-1 flex items-center justify-between text-xs text-slate-500">
                 <span class="font-medium" x-text="deleteDateFormatted"></span>
@@ -71,7 +71,7 @@
                     :class="deleteType === 'income'
                         ? 'bg-emerald-100 text-emerald-800'
                         : 'bg-rose-100 text-rose-800'"
-                    x-text="deleteType === 'income' ? 'Pemasukan' : 'Pengeluaran'"
+                    x-text="deleteType === 'income' ? 'Cash In' : 'Cash Out'"
                 ></span>
             </div>
 
@@ -93,7 +93,7 @@
                 @click="closeModal()"
                 class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500/25 cursor-pointer"
             >
-                Batal
+                Cancel
             </button>
 
             <button
@@ -103,7 +103,7 @@
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-7 0h8" />
                 </svg>
-                Ya, Hapus Sekarang
+                Yes, Delete
             </button>
         </form>
     </div>

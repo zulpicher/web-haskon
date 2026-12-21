@@ -22,14 +22,14 @@
                 </div>
                 <div>
                     <h2 class="text-base font-bold text-slate-900">
-                        {{ $isAdmin ? 'Riwayat Laporan Seluruh Tim' : 'Riwayat Laporan Harian Saya' }}
+                        {{ $isAdmin ? 'Team Daily Reports' : 'My Daily Reports' }}
                     </h2>
-                    <p class="text-xs text-slate-500">Klik tombol mata untuk melihat detail penuh & foto bukti.</p>
+                    <p class="text-xs text-slate-500">Tap the eye icon to view full details & work photos.</p>
                 </div>
             </div>
 
             <span class="self-start sm:self-center inline-flex items-center px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-200/80">
-                {{ $reports->total() }} laporan
+                {{ $reports->total() }} {{ \Illuminate\Support\Str::plural('report', $reports->total()) }}
             </span>
         </div>
 
@@ -41,7 +41,7 @@
                         type="text"
                         name="search"
                         value="{{ request('search') }}"
-                        placeholder="{{ $isAdmin ? 'Cari nama karyawan, lokasi/proyek, atau isi kegiatan...' : 'Cari lokasi/proyek, kegiatan, atau kendala...' }}"
+                        placeholder="{{ $isAdmin ? 'Search employee, site/location, or activities...' : 'Search site/location, activities, or issues...' }}"
                         class="w-full pl-10 pr-4 py-2.5 rounded-xl border-slate-300 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
                     >
                 </div>
@@ -56,7 +56,7 @@
                             : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
-                        Filter
+                        Filters
                         @if ($activeFilterCount > 0)
                             <span class="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-extrabold">
                                 {{ $activeFilterCount }}
@@ -68,7 +68,7 @@
                         type="submit"
                         class="px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs sm:text-sm font-semibold hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 transition shadow-2xs cursor-pointer"
                     >
-                        Cari
+                        Search
                     </button>
 
                     @if (request()->hasAny(['search', 'start_date', 'end_date', 'review_status', 'group_id', 'user_id']))
@@ -90,7 +90,7 @@
                 class="p-4 rounded-xl bg-slate-50/80 border border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 {{ $isAdmin ? 'lg:grid-cols-5' : 'lg:grid-cols-3' }} gap-3"
             >
                 <div>
-                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Dari Tanggal</label>
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">From Date</label>
                     <input
                         type="date"
                         name="start_date"
@@ -100,7 +100,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Sampai Tanggal</label>
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">To Date</label>
                     <input
                         type="date"
                         name="end_date"
@@ -111,9 +111,9 @@
 
                 @if ($isAdmin)
                     <div>
-                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Group / Divisi</label>
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Group / Department</label>
                         <select name="group_id" class="w-full rounded-xl border-slate-300 text-sm text-slate-800 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
-                            <option value="">Semua Divisi</option>
+                            <option value="">All Groups</option>
                             @foreach ($groups as $group)
                                 <option value="{{ $group->id }}" @selected(request('group_id') == $group->id)>
                                     {{ $group->name }}
@@ -123,9 +123,9 @@
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Karyawan</label>
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Employee</label>
                         <select name="user_id" class="w-full rounded-xl border-slate-300 text-sm text-slate-800 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
-                            <option value="">Semua Karyawan</option>
+                            <option value="">All Employees</option>
                             @foreach ($users as $u)
                                 <option value="{{ $u->id }}" @selected(request('user_id') == $u->id)>
                                     {{ $u->name }}
@@ -136,11 +136,11 @@
                 @endif
 
                 <div>
-                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Status Pemeriksaan</label>
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Review Status</label>
                     <select name="review_status" class="w-full rounded-xl border-slate-300 text-sm text-slate-800 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
-                        <option value="">Semua Status</option>
-                        <option value="pending" @selected(request('review_status') === 'pending')>Belum Diperiksa</option>
-                        <option value="reviewed" @selected(request('review_status') === 'reviewed')>Sudah Diperiksa</option>
+                        <option value="">All Statuses</option>
+                        <option value="pending" @selected(request('review_status') === 'pending')>Pending Review</option>
+                        <option value="reviewed" @selected(request('review_status') === 'reviewed')>Reviewed</option>
                     </select>
                 </div>
             </div>
@@ -149,20 +149,20 @@
 
     @if ($reports->count() > 0)
         {{-- ================================================= --}}
-        {{-- 1. DESKTOP TABLE (md ke atas) --}}
+        {{-- 1. DESKTOP TABLE (md and up) --}}
         {{-- ================================================= --}}
         <div class="hidden md:block overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200/80">
                 <thead class="bg-slate-50/90">
                     <tr>
-                        <th class="px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">Tanggal</th>
+                        <th class="px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">Date</th>
                         @if ($isAdmin)
-                            <th class="px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">Karyawan</th>
+                            <th class="px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">Employee</th>
                         @endif
-                        <th class="px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">Kegiatan & Lokasi</th>
-                        <th class="px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">Bukti</th>
+                        <th class="px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">Activities & Location</th>
+                        <th class="px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">Photos</th>
                         <th class="px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">Status</th>
-                        <th class="px-5 py-3.5 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500">Aksi</th>
+                        <th class="px-5 py-3.5 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 bg-white">
@@ -195,7 +195,7 @@
                         @endphp
 
                         <tr class="hover:bg-blue-50/30 transition">
-                            {{-- Tanggal --}}
+                            {{-- Date --}}
                             <td class="px-5 py-4 whitespace-nowrap align-top">
                                 <div class="text-sm font-bold text-slate-900">
                                     {{ $report->report_date->translatedFormat('d M Y') }}
@@ -205,7 +205,7 @@
                                 </div>
                             </td>
 
-                            {{-- Karyawan (Admin) --}}
+                            {{-- Employee (Admin) --}}
                             @if ($isAdmin)
                                 <td class="px-5 py-4 whitespace-nowrap align-top">
                                     <div class="flex items-center gap-2.5">
@@ -220,7 +220,7 @@
                                                         {{ $g->name }}
                                                     </span>
                                                 @empty
-                                                    <span class="text-[11px] text-slate-400">Tanpa Divisi</span>
+                                                    <span class="text-[11px] text-slate-400">No Group</span>
                                                 @endforelse
                                             </div>
                                         </div>
@@ -228,7 +228,7 @@
                                 </td>
                             @endif
 
-                            {{-- Kegiatan & Lokasi --}}
+                            {{-- Activities & Location --}}
                             <td class="px-5 py-4 align-top max-w-md">
                                 @if ($report->location)
                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 mb-1.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200/80 text-[11px] font-semibold">
@@ -240,46 +240,46 @@
 
                                 @if ($report->obstacles)
                                     <p class="mt-1 text-xs text-rose-600 font-medium line-clamp-1">
-                                        Kendala: {{ $report->obstacles }}
+                                        Issue: {{ $report->obstacles }}
                                     </p>
                                 @endif
                             </td>
 
-                            {{-- Bukti Foto --}}
+                            {{-- Photo Proof --}}
                             <td class="px-5 py-4 whitespace-nowrap align-top">
                                 @if ($report->attachments->count() > 0)
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200/90">
                                         <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                        {{ $report->attachments->count() }} foto
+                                        {{ $report->attachments->count() }} {{ \Illuminate\Support\Str::plural('photo', $report->attachments->count()) }}
                                     </span>
                                 @else
                                     <span class="text-xs text-slate-400">-</span>
                                 @endif
                             </td>
 
-                            {{-- Status Pemeriksaan --}}
+                            {{-- Review Status --}}
                             <td class="px-5 py-4 whitespace-nowrap align-top">
                                 @if ($report->isReviewed())
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-semibold">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                        Diperiksa
+                                        Reviewed
                                     </span>
                                 @else
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-xs font-semibold">
                                         <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                                        Menunggu
+                                        Pending
                                     </span>
                                 @endif
                             </td>
 
-                            {{-- Aksi --}}
+                            {{-- Actions --}}
                             <td class="px-5 py-4 whitespace-nowrap text-right align-top">
                                 <div class="inline-flex items-center gap-1.5">
                                     <button
                                         type="button"
                                         @click='openDetail(@json($reportPayload))'
                                         class="p-2 rounded-xl border border-slate-200/90 bg-white text-slate-600 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition cursor-pointer"
-                                        title="Lihat Detail"
+                                        title="View Details"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                     </button>
@@ -289,7 +289,7 @@
                                             type="button"
                                             @click='openEdit(@json($reportPayload))'
                                             class="p-2 rounded-xl border border-slate-200/90 bg-white text-slate-600 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition cursor-pointer"
-                                            title="Edit Laporan"
+                                            title="Edit Report"
                                         >
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                         </button>
@@ -298,14 +298,14 @@
                                             type="button"
                                             @click='openDelete(@json($reportPayload))'
                                             class="p-2 rounded-xl border border-rose-200/90 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition cursor-pointer"
-                                            title="Hapus Laporan"
+                                            title="Delete Report"
                                         >
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                         </button>
                                     @else
                                         <span
                                             class="p-2 rounded-xl border border-slate-100 text-slate-300 cursor-not-allowed"
-                                            title="Terkunci otomatis setelah H+1"
+                                            title="Automatically locked after 24 hours"
                                         >
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                                         </span>
@@ -319,7 +319,7 @@
         </div>
 
         {{-- ================================================= --}}
-        {{-- 2. MOBILE CARD LIST (HP / di bawah md) --}}
+        {{-- 2. MOBILE CARD LIST (below md) --}}
         {{-- ================================================= --}}
         <div class="md:hidden divide-y divide-slate-200/80">
             @foreach ($reports as $report)
@@ -368,11 +368,11 @@
 
                         @if ($report->isReviewed())
                             <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-semibold">
-                                Diperiksa
+                                Reviewed
                             </span>
                         @else
                             <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[11px] font-semibold">
-                                Menunggu
+                                Pending
                             </span>
                         @endif
                     </div>
@@ -389,16 +389,16 @@
 
                     @if ($report->obstacles)
                         <p class="text-xs text-rose-600 font-medium line-clamp-1">
-                            Kendala: {{ $report->obstacles }}
+                            Issue: {{ $report->obstacles }}
                         </p>
                     @endif
 
                     <div class="pt-2 flex items-center justify-between gap-2 border-t border-slate-100">
                         <div class="text-xs text-slate-500">
                             @if ($report->attachments->count() > 0)
-                                <span class="font-semibold text-slate-700">{{ $report->attachments->count() }} foto terlampir</span>
+                                <span class="font-semibold text-slate-700">{{ $report->attachments->count() }} {{ \Illuminate\Support\Str::plural('photo', $report->attachments->count()) }} attached</span>
                             @else
-                                <span>Tanpa foto</span>
+                                <span>No photos</span>
                             @endif
                         </div>
 
@@ -408,7 +408,7 @@
                                 @click='openDetail(@json($reportPayload))'
                                 class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition"
                             >
-                                Detail
+                                Details
                             </button>
 
                             @if ($canModify)
@@ -424,7 +424,7 @@
                                     @click='openDelete(@json($reportPayload))'
                                     class="px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-600 text-xs font-semibold"
                                 >
-                                    Hapus
+                                    Delete
                                 </button>
                             @endif
                         </div>
@@ -443,9 +443,9 @@
             <div class="w-12 h-12 mx-auto rounded-2xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center mb-3">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             </div>
-            <h3 class="text-sm font-bold text-slate-900">Belum ada daily report</h3>
+            <h3 class="text-sm font-bold text-slate-900">No daily reports yet</h3>
             <p class="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
-                Laporan kerja harian yang telah dikirim akan muncul di sini.
+                Submitted daily work reports will appear here.
             </p>
         </div>
     @endif

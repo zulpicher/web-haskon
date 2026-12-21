@@ -3,10 +3,10 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
                 <h2 class="text-2xl font-bold tracking-tight text-slate-900">
-                    Manajemen Group
+                    Manage Groups
                 </h2>
                 <p class="mt-0.5 text-sm font-medium text-slate-500">
-                    Kelola divisi, tim kerja, dan penempatan anggota dalam sistem HASKON.
+                    Manage departments, work teams, and member assignments.
                 </p>
             </div>
 
@@ -17,7 +17,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4" />
                 </svg>
-                Tambah Group
+                New Group
             </a>
         </div>
     </x-slot>
@@ -56,13 +56,13 @@
                             </svg>
                         </div>
                         <div>
-                            <h3 class="text-base font-bold text-slate-900">Daftar Group Perusahaan</h3>
-                            <p class="text-xs text-slate-500">Divisi aktif beserta jumlah anggota dan penugasan.</p>
+                            <h3 class="text-base font-bold text-slate-900">Company Groups</h3>
+                            <p class="text-xs text-slate-500">Active departments with member and task counts.</p>
                         </div>
                     </div>
 
                     <span class="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-xs font-semibold text-blue-700">
-                        {{ $groups->total() }} group
+                        {{ $groups->total() }} {{ \Illuminate\Support\Str::plural('group', $groups->total()) }}
                     </span>
                 </div>
 
@@ -75,35 +75,44 @@
                                         Group
                                     </th>
                                     <th class="px-6 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                        Deskripsi
+                                        Description
                                     </th>
                                     <th class="px-6 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                        Anggota
+                                        Members
                                     </th>
                                     <th class="px-6 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                        Task
+                                        Tasks
                                     </th>
                                     <th class="px-6 py-3.5 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                        Aksi
+                                        Actions
                                     </th>
                                 </tr>
                             </thead>
 
                             <tbody class="divide-y divide-slate-100 bg-white">
                                 @foreach ($groups as $group)
+                                    @php
+                                        $isCoreGroup = strcasecmp($group->name, 'Finance') === 0;
+                                        $cannotDelete = $isCoreGroup || $group->tasks_count > 0;
+                                    @endphp
                                     <tr class="transition hover:bg-blue-50/30">
                                         <td class="whitespace-nowrap px-6 py-4">
-                                            <div class="font-bold text-slate-900">
-                                                {{ $group->name }}
+                                            <div class="flex items-center gap-2">
+                                                <span class="font-bold text-slate-900">{{ $group->name }}</span>
+                                                @if ($isCoreGroup)
+                                                    <span class="inline-flex items-center rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-blue-700 border border-blue-200/80">
+                                                        Core
+                                                    </span>
+                                                @endif
                                             </div>
                                             <div class="mt-0.5 text-xs text-slate-400">
-                                                Dibuat {{ $group->created_at->format('d M Y') }}
+                                                Created {{ $group->created_at->format('d M Y') }}
                                             </div>
                                         </td>
 
                                         <td class="max-w-md px-6 py-4">
                                             <p class="truncate text-sm text-slate-600">
-                                                {{ $group->description ?: 'Tidak ada deskripsi.' }}
+                                                {{ $group->description ?: 'No description.' }}
                                             </p>
                                         </td>
 
@@ -125,24 +134,35 @@
                                                     href="{{ route('admin.groups.edit', $group) }}"
                                                     class="rounded-xl border border-slate-200/90 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
                                                 >
-                                                    Kelola
+                                                    Manage
                                                 </a>
 
-                                                <form
-                                                    action="{{ route('admin.groups.destroy', $group) }}"
-                                                    method="POST"
-                                                    onsubmit="return confirm('Yakin ingin menghapus group ini?')"
-                                                >
-                                                    @csrf
-                                                    @method('DELETE')
-
+                                                @if ($cannotDelete)
                                                     <button
-                                                        type="submit"
-                                                        class="rounded-xl border border-rose-200/90 bg-rose-50 px-3.5 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-600 hover:text-white cursor-pointer"
+                                                        type="button"
+                                                        disabled
+                                                        title="{{ $isCoreGroup ? 'Core system group cannot be deleted' : 'Cannot delete: group still has ' . $group->tasks_count . ' active task(s)' }}"
+                                                        class="cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-slate-400"
                                                     >
-                                                        Hapus
+                                                        Delete
                                                     </button>
-                                                </form>
+                                                @else
+                                                    <form
+                                                        action="{{ route('admin.groups.destroy', $group) }}"
+                                                        method="POST"
+                                                        onsubmit="return confirm('Delete group {{ addslashes($group->name) }}?')"
+                                                    >
+                                                        @csrf
+                                                        @method('DELETE')
+
+                                                        <button
+                                                            type="submit"
+                                                            class="rounded-xl border border-rose-200/90 bg-rose-50 px-3.5 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-600 hover:text-white cursor-pointer"
+                                                        >
+                                                            Delete
+                                                        </button>
+                                                    </form>
+                                                @endif
                                             </div>
                                         </td>
                                     </tr>
@@ -162,16 +182,16 @@
                             G
                         </div>
                         <h3 class="mt-4 text-base font-bold text-slate-900">
-                            Belum ada group
+                            No groups yet
                         </h3>
                         <p class="mx-auto mt-1 max-w-md text-xs text-slate-500">
-                            Buat group pertama untuk mulai mengatur anggota divisi dan penugasan dalam HASKON.
+                            Create your first group to organize team members and tasks.
                         </p>
                         <a
                             href="{{ route('admin.groups.create') }}"
                             class="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs shadow-blue-600/20 transition hover:bg-blue-700"
                         >
-                            + Tambah Group
+                            + New Group
                         </a>
                     </div>
                 @endif

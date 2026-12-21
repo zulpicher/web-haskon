@@ -30,7 +30,7 @@
                         href="{{ route('dashboard') }}"
                         class="inline-flex items-center px-3.5 py-2 rounded-full text-sm transition duration-150 {{ request()->routeIs('dashboard') ? 'bg-gradient-to-r from-blue-50 to-indigo-50/80 text-blue-700 font-semibold ring-1 ring-inset ring-blue-200/80 shadow-2xs' : 'font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/80' }}"
                     >
-                        Beranda
+                        Dashboard
                     </a>
 
                     @if ($navUser->canAccessBukuKas())
@@ -38,11 +38,14 @@
                             href="{{ route('buku-kas.dashboard') }}"
                             class="inline-flex items-center px-3.5 py-2 rounded-full text-sm transition duration-150 {{ request()->routeIs('buku-kas.*') ? 'bg-gradient-to-r from-blue-50 to-indigo-50/80 text-blue-700 font-semibold ring-1 ring-inset ring-blue-200/80 shadow-2xs' : 'font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/80' }}"
                         >
-                            Buku Kas
+                            Cash Book
                         </a>
                     @else
-                        <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-medium text-slate-400 cursor-not-allowed bg-slate-50 border border-slate-100">
-                            Buku Kas
+                        <span
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-medium text-slate-400 cursor-not-allowed bg-slate-50 border border-slate-100"
+                            title="Restricted to Finance & Admin"
+                        >
+                            Cash Book
                             <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                         </span>
                     @endif
@@ -66,7 +69,7 @@
                             href="{{ route('admin.groups.index') }}"
                             class="inline-flex items-center px-3.5 py-2 rounded-full text-sm transition duration-150 {{ request()->routeIs('admin.groups.*') ? 'bg-gradient-to-r from-blue-50 to-indigo-50/80 text-blue-700 font-semibold ring-1 ring-inset ring-blue-200/80 shadow-2xs' : 'font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/80' }}"
                         >
-                            Kelola Group
+                            Manage Groups
                         </a>
                     @endif
                 </div>
@@ -79,7 +82,7 @@
                         type="button"
                         @click="notifOpen = !notifOpen"
                         class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-white hover:bg-slate-100 text-slate-600 hover:text-blue-600 border border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-blue-500/25 transition"
-                        title="Notifikasi"
+                        title="Notifications"
                     >
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
@@ -100,10 +103,10 @@
                     >
                         <div class="px-4 py-3.5 haskon-gradient-soft flex items-center justify-between border-b border-slate-200/80">
                             <div class="flex items-center gap-2">
-                                <span class="text-sm font-bold text-slate-900">Notifikasi</span>
+                                <span class="text-sm font-bold text-slate-900">Notifications</span>
                                 @if ($unreadNotificationCount > 0)
                                     <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-bold">
-                                        {{ $unreadNotificationCount }} baru
+                                        {{ $unreadNotificationCount }} new
                                     </span>
                                 @endif
                             </div>
@@ -112,7 +115,7 @@
                                 <form method="POST" action="{{ route('notifications.read-all') }}">
                                     @csrf
                                     <button type="submit" class="text-xs font-semibold text-blue-600 hover:text-blue-800 transition cursor-pointer">
-                                        Tandai dibaca
+                                        Mark all read
                                     </button>
                                 </form>
                             @endif
@@ -141,7 +144,7 @@
                                     <div class="min-w-0 flex-1">
                                         <div class="flex items-center justify-between gap-2">
                                             <p class="text-xs font-bold text-slate-900 truncate">
-                                                {{ $notification->data['title'] ?? 'Aktivitas Task' }}
+                                                {{ $notification->data['title'] ?? 'Task Activity' }}
                                             </p>
                                             @if ($isUnread)
                                                 <span class="w-2 h-2 rounded-full bg-blue-600 flex-shrink-0"></span>
@@ -157,8 +160,8 @@
                                 </a>
                             @empty
                                 <div class="px-4 py-8 text-center">
-                                    <p class="text-xs font-semibold text-slate-700">Belum ada notifikasi</p>
-                                    <p class="text-[11px] text-slate-400 mt-0.5">Pemberitahuan tugas dan komentar baru akan muncul di sini.</p>
+                                    <p class="text-xs font-semibold text-slate-700">No notifications yet</p>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">New task updates and comments will appear here.</p>
                                 </div>
                             @endforelse
                         </div>
@@ -181,16 +184,16 @@
                     <x-slot name="content">
                         @if ($navUser->isAdmin())
                             <x-dropdown-link :href="route('admin.groups.index')" class="text-blue-700 hover:bg-blue-50 font-semibold">
-                                Kelola Group
+                                Manage Groups
                             </x-dropdown-link>
                         @endif
                         <x-dropdown-link :href="route('profile.edit')" class="text-slate-700 hover:bg-slate-50 hover:text-slate-900">
-                            {{ __('Profile') }}
+                            Profile
                         </x-dropdown-link>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <x-dropdown-link :href="route('logout')" class="text-rose-600 hover:bg-rose-50 hover:text-rose-700 font-medium" onclick="event.preventDefault(); this.closest('form').submit();">
-                                {{ __('Log Out') }}
+                                Log Out
                             </x-dropdown-link>
                         </form>
                     </x-slot>
@@ -203,7 +206,7 @@
                     type="button"
                     @click="notifOpen = !notifOpen; open = false"
                     class="relative inline-flex items-center justify-center p-2 rounded-xl text-slate-600 hover:text-blue-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/25 transition"
-                    title="Notifikasi"
+                    title="Notifications"
                 >
                     <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
@@ -238,10 +241,10 @@
     >
         <div class="px-4 py-3 haskon-gradient-soft border-b border-slate-200/80 flex items-center justify-between">
             <div class="flex items-center gap-2">
-                <span class="text-sm font-bold text-slate-900">Notifikasi</span>
+                <span class="text-sm font-bold text-slate-900">Notifications</span>
                 @if ($unreadNotificationCount > 0)
                     <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-bold">
-                        {{ $unreadNotificationCount }} baru
+                        {{ $unreadNotificationCount }} new
                     </span>
                 @endif
             </div>
@@ -250,7 +253,7 @@
                 <form method="POST" action="{{ route('notifications.read-all') }}">
                     @csrf
                     <button type="submit" class="text-xs font-semibold text-blue-600 hover:text-blue-800">
-                        Tandai semua dibaca
+                        Mark all as read
                     </button>
                 </form>
             @endif
@@ -266,7 +269,7 @@
                     class="block px-4 py-3 hover:bg-slate-50 {{ $isUnread ? 'bg-blue-50/40' : 'bg-white' }}"
                 >
                     <div class="flex items-center justify-between gap-2">
-                        <p class="text-xs font-bold text-slate-900">{{ $notification->data['title'] ?? 'Aktivitas Task' }}</p>
+                        <p class="text-xs font-bold text-slate-900">{{ $notification->data['title'] ?? 'Task Activity' }}</p>
                         @if ($isUnread)
                             <span class="w-2 h-2 rounded-full bg-blue-600"></span>
                         @endif
@@ -276,7 +279,7 @@
                 </a>
             @empty
                 <div class="px-4 py-6 text-center text-xs text-slate-500">
-                    Belum ada notifikasi.
+                    No notifications yet.
                 </div>
             @endforelse
         </div>
@@ -286,16 +289,16 @@
     <div :class="{ 'block': open, 'hidden': !open }" class="hidden sm:hidden border-t border-slate-200 bg-white">
         <div class="px-4 pt-3 pb-3 space-y-1">
             <a href="{{ route('dashboard') }}" class="block px-4 py-2.5 rounded-xl text-sm font-semibold transition {{ request()->routeIs('dashboard') ? 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">
-                Beranda
+                Dashboard
             </a>
 
             @if ($navUser->canAccessBukuKas())
                 <a href="{{ route('buku-kas.dashboard') }}" class="block px-4 py-2.5 rounded-xl text-sm font-semibold transition {{ request()->routeIs('buku-kas.*') ? 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">
-                    Buku Kas
+                    Cash Book
                 </a>
             @else
                 <span class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-400 bg-slate-50 cursor-not-allowed">
-                    Buku Kas
+                    Cash Book
                     <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                 </span>
             @endif
@@ -310,7 +313,7 @@
 
             @if ($navUser->isAdmin())
                 <a href="{{ route('admin.groups.index') }}" class="block px-4 py-2.5 rounded-xl text-sm font-semibold transition {{ request()->routeIs('admin.groups.*') ? 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">
-                    Kelola Group
+                    Manage Groups
                 </a>
             @endif
         </div>

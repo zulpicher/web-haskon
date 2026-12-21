@@ -6,7 +6,7 @@
 
 <div class="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
 
-    {{-- Total Task (Signature Blue-Indigo Gradient Card) --}}
+    {{-- Total Tasks (Signature Blue-Indigo Gradient Card) --}}
     <a
         href="{{ route('tasks.index', ['tab' => $activeTab]) }}"
         class="haskon-card-hero relative overflow-hidden col-span-2 md:col-span-1 p-4 sm:p-5 block transition hover:-translate-y-0.5 {{ !$currentStatus && !$isOverdueFilter ? 'ring-2 ring-blue-500 ring-offset-2' : '' }}"
@@ -14,7 +14,7 @@
         <div class="absolute -right-6 -top-6 w-24 h-24 bg-white/15 rounded-full blur-xl pointer-events-none"></div>
         <div class="flex items-start justify-between gap-3 relative z-10">
             <div>
-                <p class="text-xs sm:text-sm font-semibold text-blue-100">Total Task</p>
+                <p class="text-xs sm:text-sm font-semibold text-blue-100">Total Tasks</p>
                 <p class="mt-1 sm:mt-2 text-2xl sm:text-3xl font-black text-white">{{ $totalTasks }}</p>
             </div>
             <div class="p-2 rounded-xl bg-white/15 text-white border border-white/25 backdrop-blur-xs flex-shrink-0">
@@ -25,11 +25,11 @@
         </div>
         <p class="mt-2 sm:mt-3 text-xs font-medium text-blue-100/90 relative z-10">
             @if ($activeTab === 'incoming')
-                Tugas masuk untuk Anda
+                Assigned to you
             @elseif ($activeTab === 'sent')
-                Tugas yang Anda kirim
+                Created by you
             @else
-                Seluruh task perusahaan
+                All company tasks
             @endif
         </p>
     </a>
@@ -50,7 +50,7 @@
                 </svg>
             </div>
         </div>
-        <p class="mt-2 sm:mt-3 text-[11px] sm:text-xs font-medium text-slate-400">Belum dikerjakan</p>
+        <p class="mt-2 sm:mt-3 text-[11px] sm:text-xs font-medium text-slate-400">Not started</p>
     </a>
 
     {{-- In Progress --}}
@@ -69,7 +69,7 @@
                 </svg>
             </div>
         </div>
-        <p class="mt-2 sm:mt-3 text-[11px] sm:text-xs font-medium text-slate-400">Sedang dikerjakan</p>
+        <p class="mt-2 sm:mt-3 text-[11px] sm:text-xs font-medium text-slate-400">Currently active</p>
     </a>
 
     {{-- Completed --}}
@@ -88,7 +88,7 @@
                 </svg>
             </div>
         </div>
-        <p class="mt-2 sm:mt-3 text-[11px] sm:text-xs font-medium text-slate-400">Sudah selesai</p>
+        <p class="mt-2 sm:mt-3 text-[11px] sm:text-xs font-medium text-slate-400">Finished</p>
     </a>
 
     {{-- Overdue --}}
@@ -107,7 +107,7 @@
                 </svg>
             </div>
         </div>
-        <p class="mt-2 sm:mt-3 text-[11px] sm:text-xs font-medium text-rose-500">Melewati deadline</p>
+        <p class="mt-2 sm:mt-3 text-[11px] sm:text-xs font-medium text-rose-500">Past due date</p>
     </a>
 
 </div>

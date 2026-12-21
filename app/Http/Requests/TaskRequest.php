@@ -62,47 +62,20 @@ class TaskRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'title.required' =>
-                'Judul task wajib diisi.',
-
-            'title.max' =>
-                'Judul task maksimal 255 karakter.',
-
-            'assigned_to.required' =>
-                'Minimal satu user harus ditugaskan.',
-
-            'assigned_to.array' =>
-                'User yang ditugaskan tidak valid.',
-
-            'assigned_to.min' =>
-                'Minimal satu user harus ditugaskan.',
-
-            'assigned_to.*.required' =>
-                'User yang ditugaskan tidak valid.',
-
-            'assigned_to.*.integer' =>
-                'User yang ditugaskan tidak valid.',
-
-            'assigned_to.*.exists' =>
-                'User yang dipilih tidak ditemukan.',
-
-            'group_id.required' =>
-                'Group wajib dipilih.',
-
-            'group_id.exists' =>
-                'Group yang dipilih tidak ditemukan.',
-
-            'status.in' =>
-                'Status task tidak valid.',
-
-            'priority.required' =>
-                'Prioritas wajib dipilih.',
-
-            'priority.in' =>
-                'Prioritas task tidak valid.',
-
-            'due_date.date' =>
-                'Tanggal deadline tidak valid.',
+            'title.required' => 'Task title is required.',
+            'title.max' => 'Task title may not exceed 255 characters.',
+            'assigned_to.required' => 'Please assign at least one team member.',
+            'assigned_to.array' => 'Invalid assignee selection.',
+            'assigned_to.min' => 'Please assign at least one team member.',
+            'assigned_to.*.required' => 'Invalid assignee selection.',
+            'assigned_to.*.integer' => 'Invalid assignee selection.',
+            'assigned_to.*.exists' => 'Selected user was not found.',
+            'group_id.required' => 'Please select a group.',
+            'group_id.exists' => 'Selected group was not found.',
+            'status.in' => 'Invalid task status.',
+            'priority.required' => 'Please select a priority level.',
+            'priority.in' => 'Invalid priority level.',
+            'due_date.date' => 'Please enter a valid due date.',
         ];
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Group;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class GroupController extends Controller
 {
@@ -26,7 +27,7 @@ class GroupController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', Rule::unique('groups', 'name')],
             'description' => ['nullable', 'string', 'max:1000'],
         ]);
 
@@ -34,7 +35,7 @@ class GroupController extends Controller
 
         return redirect()
             ->route('admin.groups.index')
-            ->with('success', 'Group berhasil dibuat.');
+            ->with('success', 'Group created successfully.');
     }
 
     public function edit(Group $group)
@@ -59,30 +60,43 @@ class GroupController extends Controller
     public function update(Request $request, Group $group)
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', Rule::unique('groups', 'name')->ignore($group->id)],
             'description' => ['nullable', 'string', 'max:1000'],
         ]);
+
+        if (strcasecmp($group->name, 'Finance') === 0 && strcasecmp($validated['name'], 'Finance') !== 0) {
+            return back()
+                ->withInput()
+                ->withErrors(['name' => 'The "Finance" group name cannot be changed because it controls Cash Book access.']);
+        }
 
         $group->update($validated);
 
         return redirect()
             ->route('admin.groups.edit', $group)
-            ->with('success', 'Group berhasil diperbarui.');
+            ->with('success', 'Group updated successfully.');
     }
 
     public function destroy(Group $group)
     {
-        abort_if(
-            $group->tasks()->exists(),
-            422,
-            'Group tidak dapat dihapus karena masih memiliki task.'
-        );
+        if (strcasecmp($group->name, 'Finance') === 0) {
+            return redirect()
+                ->route('admin.groups.index')
+                ->withErrors(['group' => 'The "Finance" group is a core system group and cannot be deleted.']);
+        }
+
+        $activeTasksCount = $group->tasks()->count();
+        if ($activeTasksCount > 0) {
+            return redirect()
+                ->route('admin.groups.index')
+                ->withErrors(['group' => "Cannot delete \"{$group->name}\" because it still has {$activeTasksCount} active task(s)."]);
+        }
 
         $group->delete();
 
         return redirect()
             ->route('admin.groups.index')
-            ->with('success', 'Group berhasil dihapus.');
+            ->with('success', 'Group deleted successfully.');
     }
 
     public function addMember(
@@ -99,7 +113,7 @@ class GroupController extends Controller
 
         return redirect()
             ->route('admin.groups.edit', $group)
-            ->with('success', 'Anggota berhasil ditambahkan.');
+            ->with('success', 'Member added to group.');
     }
 
     public function removeMember(
@@ -110,6 +124,6 @@ class GroupController extends Controller
 
         return redirect()
             ->route('admin.groups.edit', $group)
-            ->with('success', 'Anggota berhasil dikeluarkan dari group.');
+            ->with('success', 'Member removed from group.');
     }
 }

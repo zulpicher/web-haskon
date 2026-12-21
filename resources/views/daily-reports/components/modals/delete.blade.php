@@ -14,10 +14,10 @@
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
             </div>
 
-            <h3 class="text-base font-bold text-slate-900">Hapus Daily Report?</h3>
+            <h3 class="text-base font-bold text-slate-900">Delete Daily Report?</h3>
             <p class="mt-1.5 text-xs leading-relaxed text-slate-500">
-                Laporan tanggal <strong class="text-slate-800" x-text="deleteTarget?.date_formatted"></strong>
-                milik <strong class="text-slate-800" x-text="deleteTarget?.user_name"></strong> beserta seluruh foto buktinya akan dihapus permanen.
+                The report for <strong class="text-slate-800" x-text="deleteTarget?.date_formatted"></strong>
+                by <strong class="text-slate-800" x-text="deleteTarget?.user_name"></strong> and all attached photos will be permanently deleted.
             </p>
         </div>
 
@@ -27,7 +27,7 @@
                 @click="closeModal()"
                 class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
             >
-                Batal
+                Cancel
             </button>
 
             <form method="POST" :action="`${baseUrl}/${deleteTarget?.id}`">
@@ -37,7 +37,7 @@
                     type="submit"
                     class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition shadow-xs cursor-pointer"
                 >
-                    Ya, Hapus
+                    Yes, Delete
                 </button>
             </form>
         </div>

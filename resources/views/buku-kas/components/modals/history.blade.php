@@ -1,5 +1,5 @@
 {{-- ========================================================= --}}
-{{-- MODAL RIWAYAT SEMUA TRANSAKSI --}}
+{{-- TRANSACTION HISTORY MODAL --}}
 {{-- ========================================================= --}}
 
 <div
@@ -25,10 +25,10 @@
             <div class="flex items-center justify-between gap-4">
                 <div>
                     <h3 class="text-lg font-bold text-slate-900">
-                        Riwayat Transaksi
+                        Transaction History
                     </h3>
                     <p class="mt-0.5 text-xs text-slate-500">
-                        Seluruh catatan transaksi pemasukan dan pengeluaran pada buku kas.
+                        Complete list of all cash in and cash out entries.
                     </p>
                 </div>
 
@@ -36,7 +36,7 @@
                     type="button"
                     @click="closeModal()"
                     class="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-200/60 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/25 cursor-pointer"
-                    aria-label="Tutup modal"
+                    aria-label="Close modal"
                 >
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -47,29 +47,29 @@
             {{-- FILTER --}}
             <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 <div class="lg:col-span-2">
-                    <label class="sr-only">Cari transaksi</label>
+                    <label class="sr-only">Search transactions</label>
                     <input
                         type="search"
                         x-model="historySearch"
-                        placeholder="Cari keterangan transaksi..."
+                        placeholder="Search description..."
                         class="w-full rounded-xl border-slate-300 bg-white text-sm text-slate-900 shadow-2xs placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
                     >
                 </div>
 
                 <div>
-                    <label class="sr-only">Jenis transaksi</label>
+                    <label class="sr-only">Transaction type</label>
                     <select
                         x-model="historyType"
                         class="w-full rounded-xl border-slate-300 bg-white text-sm text-slate-900 shadow-2xs focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
                     >
-                        <option value="">Semua Jenis</option>
-                        <option value="income">Pemasukan</option>
-                        <option value="expense">Pengeluaran</option>
+                        <option value="">All Types</option>
+                        <option value="income">Cash In</option>
+                        <option value="expense">Cash Out</option>
                     </select>
                 </div>
 
                 <div>
-                    <label class="sr-only">Tanggal mulai</label>
+                    <label class="sr-only">Start date</label>
                     <input
                         type="date"
                         x-model="historyStartDate"
@@ -78,7 +78,7 @@
                 </div>
 
                 <div>
-                    <label class="sr-only">Tanggal akhir</label>
+                    <label class="sr-only">End date</label>
                     <input
                         type="date"
                         x-model="historyEndDate"
@@ -95,19 +95,19 @@
                     <thead class="sticky top-0 z-10 bg-slate-50/95 backdrop-blur-xs border-b border-slate-200">
                         <tr>
                             <th class="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                Tanggal
+                                Date
                             </th>
                             <th class="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                Keterangan
+                                Description
                             </th>
                             <th class="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                Jenis
+                                Type
                             </th>
                             <th class="px-5 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                Jumlah
+                                Amount
                             </th>
                             <th class="px-5 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                Aksi
+                                Actions
                             </th>
                         </tr>
                     </thead>
@@ -121,8 +121,8 @@
                                     'dateFormatted' => $transaction->transaction_date->format('d/m/Y'),
                                     'type' => $transaction->type,
                                     'typeLabel' => $transaction->type === 'income'
-                                        ? 'Pemasukan'
-                                        : 'Pengeluaran',
+                                        ? 'Cash In'
+                                        : 'Cash Out',
                                     'description' => $transaction->description,
                                     'amount' => (string) $transaction->amount,
                                     'amountFormatted' => 'Rp' . number_format($transaction->amount, 0, ',', '.'),
@@ -157,12 +157,12 @@
                                     @if ($transaction->type === 'income')
                                         <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
                                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                            Pemasukan
+                                            Cash In
                                         </span>
                                     @else
                                         <span class="inline-flex items-center gap-1.5 rounded-full border border-rose-200/80 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700">
                                             <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                                            Pengeluaran
+                                            Cash Out
                                         </span>
                                     @endif
                                 </td>
@@ -178,7 +178,7 @@
                                             type="button"
                                             @click="openDetail(@js($historyData))"
                                             class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25 cursor-pointer"
-                                            title="Detail"
+                                            title="Details"
                                         >
                                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -202,7 +202,7 @@
                                             type="button"
                                             @click="openDelete(@js($historyData))"
                                             class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200/90 bg-rose-50 text-rose-600 transition hover:bg-rose-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-rose-500 cursor-pointer"
-                                            title="Hapus"
+                                            title="Delete"
                                         >
                                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-7 0h8" />
@@ -222,7 +222,7 @@
                         </svg>
                     </div>
                     <p class="mt-3 text-sm font-medium text-slate-500">
-                        Belum ada transaksi.
+                        No transactions recorded yet.
                     </p>
                 </div>
             @endif
@@ -231,7 +231,7 @@
         {{-- FOOTER --}}
         <div class="flex flex-shrink-0 items-center justify-between gap-4 border-t border-slate-200/80 bg-slate-50/40 px-5 py-3">
             <p class="text-xs font-medium text-slate-500">
-                Total <strong class="text-slate-800">{{ $allTransactions->count() }}</strong> transaksi
+                Total <strong class="text-slate-800">{{ $allTransactions->count() }}</strong> {{ \Illuminate\Support\Str::plural('transaction', $allTransactions->count()) }}
             </p>
 
             <button
@@ -239,7 +239,7 @@
                 @click="resetHistory()"
                 class="rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/25 cursor-pointer"
             >
-                Reset Filter
+                Reset Filters
             </button>
         </div>
     </div>

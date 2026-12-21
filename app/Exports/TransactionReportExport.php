@@ -17,11 +17,11 @@ class TransactionReportExport implements FromArray, WithHeadings, WithStyles
     {
         return [
             'No',
-            'Tanggal',
-            'Keterangan',
-            'Kas Masuk',
-            'Kas Keluar',
-            'Saldo',
+            'Date',
+            'Description',
+            'Cash In',
+            'Cash Out',
+            'Balance',
         ];
     }
 
@@ -40,14 +40,21 @@ class TransactionReportExport implements FromArray, WithHeadings, WithStyles
             ];
         }
 
-        // Baris kosong
         $rows[] = ['', '', '', '', '', ''];
 
-        // Ringkasan
         $rows[] = [
             '',
             '',
-            'Total Kas Masuk',
+            'Opening Balance',
+            '',
+            '',
+            $this->report['opening_balance'],
+        ];
+
+        $rows[] = [
+            '',
+            '',
+            'Total Cash In',
             $this->report['total_income'],
             '',
             '',
@@ -56,7 +63,7 @@ class TransactionReportExport implements FromArray, WithHeadings, WithStyles
         $rows[] = [
             '',
             '',
-            'Total Kas Keluar',
+            'Total Cash Out',
             '',
             $this->report['total_expense'],
             '',
@@ -65,7 +72,7 @@ class TransactionReportExport implements FromArray, WithHeadings, WithStyles
         $rows[] = [
             '',
             '',
-            'Saldo Akhir Periode',
+            'Closing Balance',
             '',
             '',
             $this->report['closing_balance'],

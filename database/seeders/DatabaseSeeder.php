@@ -13,28 +13,40 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed data awal PT HASKON CITRA PERDANA (Idempotent - aman dijalankan berulang kali).
+     * Seed initial PT HASKON CITRA PERDANA data (Idempotent - safe to run multiple times).
      */
     public function run(): void
     {
-        // 1. Seed Group / Divisi Inti Perusahaan
-        // Catatan: Nama 'Finance' wajib dipertahankan karena digunakan oleh User::isFinance()
+        // Migrate legacy Indonesian default group names in-place if present
+        $legacyGroupRenames = [
+            'IT & Sistem' => 'IT & Systems',
+            'Operasional Lapangan' => 'Field Operations',
+            'Administrasi & Umum' => 'Admin & General',
+        ];
+
+        foreach ($legacyGroupRenames as $oldName => $newName) {
+            if (Group::where('name', $oldName)->exists() && ! Group::where('name', $newName)->exists()) {
+                Group::where('name', $oldName)->update(['name' => $newName]);
+            }
+        }
+
+        // 1. Seed Core Company Groups ('Finance' must keep exact name for User::isFinance())
         $groupsData = [
-            'Finance' => 'Divisi keuangan, akuntansi, dan pengelolaan Buku Kas perusahaan.',
-            'IT & Sistem' => 'Divisi dukungan teknis, jaringan, perangkat, dan sistem internal.',
-            'Operasional Lapangan' => 'Tim proyek, teknisi, dan operasional lapangan.',
-            'Administrasi & Umum' => 'Divisi administrasi perkantoran dan operasional umum.',
+            'Finance' => 'Finance, accounting, and company Cash Book management.',
+            'IT & Systems' => 'Technical support, network, hardware, and internal systems.',
+            'Field Operations' => 'Project teams, technicians, and site operations.',
+            'Admin & General' => 'Office administration and general operations.',
         ];
 
         $groups = [];
         foreach ($groupsData as $name => $description) {
-            $groups[$name] = Group::firstOrCreate(
+            $groups[$name] = Group::updateOrCreate(
                 ['name' => $name],
                 ['description' => $description]
             );
         }
 
-        // 2. Seed Akun Administrator Utama
+        // 2. Seed Primary Administrator Account
         $defaultPassword = Hash::make('password');
 
         $admin = User::firstOrNew(['email' => 'admin@haskon.co.id']);
@@ -47,22 +59,25 @@ class DatabaseSeeder extends Seeder
             'email_verified_at' => $admin->email_verified_at ?? now(),
         ])->save();
 
-        // 3. Seed Akun Staf per Divisi (untuk kebutuhan operasional awal & pengujian hak akses)
+        // 3. Seed Default Department Staff Accounts
         $staffAccounts = [
             [
-                'name' => 'Staf Finance',
+                'name' => 'Finance Staff',
+                'legacy_name' => 'Staf Finance',
                 'email' => 'finance@haskon.co.id',
                 'group' => 'Finance',
             ],
             [
-                'name' => 'Staf IT',
+                'name' => 'IT Staff',
+                'legacy_name' => 'Staf IT',
                 'email' => 'it@haskon.co.id',
-                'group' => 'IT & Sistem',
+                'group' => 'IT & Systems',
             ],
             [
-                'name' => 'Staf Lapangan',
+                'name' => 'Field Staff',
+                'legacy_name' => 'Staf Lapangan',
                 'email' => 'lapangan@haskon.co.id',
-                'group' => 'Operasional Lapangan',
+                'group' => 'Field Operations',
             ],
         ];
 
@@ -71,13 +86,14 @@ class DatabaseSeeder extends Seeder
             if (! $staff->exists) {
                 $staff->name = $account['name'];
                 $staff->password = $defaultPassword;
+            } elseif ($staff->name === $account['legacy_name']) {
+                $staff->name = $account['name'];
             }
             $staff->forceFill([
                 'role' => 'user',
                 'email_verified_at' => $staff->email_verified_at ?? now(),
             ])->save();
 
-            // Masukkan user ke group divisinya tanpa menghapus keanggotaan group lain yang sudah ada
             $groups[$account['group']]->users()->syncWithoutDetaching([$staff->id]);
         }
     }

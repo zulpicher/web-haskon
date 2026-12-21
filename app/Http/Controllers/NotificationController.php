@@ -27,6 +27,6 @@ class NotificationController extends Controller
             ->unreadNotifications()
             ->update(['read_at' => now()]);
 
-        return redirect()->back()->with('success', 'Semua notifikasi telah ditandai dibaca.');
+        return redirect()->back()->with('success', 'All notifications marked as read.');
     }
 }

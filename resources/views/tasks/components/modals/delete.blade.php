@@ -8,19 +8,19 @@
             </svg>
         </div>
 
-        <h3 class="text-lg font-bold text-slate-900">Hapus Task?</h3>
+        <h3 class="text-lg font-bold text-slate-900">Delete Task?</h3>
         <p class="mt-2 text-xs leading-relaxed text-slate-500">
-            Apakah Anda yakin ingin menghapus <span class="font-semibold text-slate-800" x-text="task?.title"></span>? Tindakan ini tidak dapat dibatalkan.
+            Are you sure you want to delete <span class="font-semibold text-slate-800" x-text="task?.title"></span>? This action cannot be undone.
         </p>
 
         <form method="POST" :action="deleteAction" class="mt-6 flex justify-center gap-3">
             @csrf
             @method('DELETE')
             <button type="button" @click="closeModal()" class="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-slate-700 hover:bg-slate-50 cursor-pointer">
-                Batal
+                Cancel
             </button>
             <button type="submit" class="rounded-xl bg-rose-600 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-rose-700 focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 shadow-xs cursor-pointer">
-                Ya, Hapus Task
+                Yes, Delete Task
             </button>
         </form>
     </div>

@@ -17,7 +17,7 @@ class TaskCommentController extends Controller
         abort_unless(
             $task->canBeAccessedBy($actor),
             403,
-            'Anda tidak memiliki izin untuk berkomentar pada task ini.'
+            'You do not have permission to comment on this task.'
         );
 
         $validated = $request->validate([
@@ -33,11 +33,11 @@ class TaskCommentController extends Controller
                 'mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx,txt,zip',
             ],
         ], [
-            'comment.required' => 'Komentar wajib diisi.',
-            'comment.max' => 'Komentar maksimal 5000 karakter.',
-            'attachment.file' => 'Lampiran harus berupa file yang valid.',
-            'attachment.max' => 'Ukuran lampiran maksimal 10 MB.',
-            'attachment.mimes' => 'Format lampiran tidak didukung (gunakan jpg, png, webp, pdf, doc, xls, txt, atau zip).',
+            'comment.required' => 'Please enter a comment.',
+            'comment.max' => 'Comment may not exceed 5000 characters.',
+            'attachment.file' => 'Attachment must be a valid file.',
+            'attachment.max' => 'Attachment size may not exceed 10 MB.',
+            'attachment.mimes' => 'Unsupported file format (allowed: jpg, png, webp, pdf, doc, xls, txt, zip).',
         ]);
 
         $attachmentPath = null;
@@ -71,8 +71,8 @@ class TaskCommentController extends Controller
             $task->creator->notify(new TaskActivityNotification(
                 task: $task,
                 type: 'commented',
-                title: 'Diskusi Baru pada Task',
-                message: "{$actor->name} mengirim catatan pada \"{$task->title}\".",
+                title: 'New Task Comment',
+                message: "{$actor->name} commented on \"{$task->title}\".",
                 actorName: $actor->name,
                 targetTab: 'sent',
             ));
@@ -83,8 +83,8 @@ class TaskCommentController extends Controller
                 $assignee->notify(new TaskActivityNotification(
                     task: $task,
                     type: 'commented',
-                    title: 'Diskusi Baru pada Task',
-                    message: "{$actor->name} mengirim catatan pada \"{$task->title}\".",
+                    title: 'New Task Comment',
+                    message: "{$actor->name} commented on \"{$task->title}\".",
                     actorName: $actor->name,
                     targetTab: 'incoming',
                 ));
@@ -93,25 +93,25 @@ class TaskCommentController extends Controller
 
         return redirect()
             ->back()
-            ->with('success', 'Catatan diskusi berhasil ditambahkan.');
+            ->with('success', 'Comment posted.');
     }
 
     public function attachment(Request $request, TaskComment $comment)
     {
         $task = $comment->task;
 
-        abort_if(! $task, 404, 'Task tidak ditemukan.');
+        abort_if(! $task, 404, 'Task not found.');
 
         abort_unless(
             $task->canBeAccessedBy($request->user()),
             403,
-            'Anda tidak memiliki izin untuk mengakses lampiran ini.'
+            'You do not have permission to access this attachment.'
         );
 
         abort_unless(
             $comment->attachment_path,
             404,
-            'Lampiran tidak ditemukan.'
+            'Attachment not found.'
         );
 
         $disk = $this->resolveAttachmentDisk($comment->attachment_path);
@@ -119,7 +119,7 @@ class TaskCommentController extends Controller
         abort_unless(
             $disk !== null,
             404,
-            'File lampiran tidak ditemukan di penyimpanan.'
+            'Attachment file could not be found in storage.'
         );
 
         $filePath = Storage::disk($disk)->path($comment->attachment_path);
@@ -145,19 +145,19 @@ class TaskCommentController extends Controller
         abort_if(
             $comment->is_system,
             403,
-            'Catatan aktivitas sistem tidak dapat dihapus.'
+            'System activity logs cannot be deleted.'
         );
 
         $user = $request->user();
         $task = $comment->task;
 
-        abort_if(! $task, 404, 'Task tidak ditemukan.');
+        abort_if(! $task, 404, 'Task not found.');
 
         abort_unless(
             $user->isAdmin()
                 || ($task->canBeAccessedBy($user) && (int) $comment->user_id === (int) $user->id),
             403,
-            'Anda tidak memiliki izin menghapus komentar ini.'
+            'You do not have permission to delete this comment.'
         );
 
         if ($comment->attachment_path) {
@@ -171,7 +171,7 @@ class TaskCommentController extends Controller
 
         return redirect()
             ->back()
-            ->with('success', 'Komentar berhasil dihapus.');
+            ->with('success', 'Comment deleted.');
     }
 
     private function resolveAttachmentDisk(string $path): ?string

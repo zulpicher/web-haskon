@@ -1,5 +1,5 @@
 {{-- ========================================================= --}}
-{{-- MODAL DETAIL TRANSAKSI --}}
+{{-- TRANSACTION DETAILS MODAL --}}
 {{-- ========================================================= --}}
 
 <div
@@ -24,10 +24,10 @@
         <div class="flex items-center justify-between border-b border-slate-200/80 bg-slate-50/60 px-6 py-4">
             <div>
                 <h3 class="text-lg font-bold text-slate-900">
-                    Detail Transaksi
+                    Transaction Details
                 </h3>
                 <p class="mt-0.5 text-xs text-slate-500">
-                    Informasi lengkap transaksi kas.
+                    Full information for this cash entry.
                 </p>
             </div>
 
@@ -35,7 +35,7 @@
                 type="button"
                 @click="closeModal()"
                 class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-200/60 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/25 cursor-pointer"
-                aria-label="Tutup modal"
+                aria-label="Close modal"
             >
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -49,7 +49,7 @@
                 <div class="flex items-center justify-between gap-4 rounded-xl bg-slate-50/80 border border-slate-200/80 p-4">
                     <div>
                         <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                            Tanggal Transaksi
+                            Transaction Date
                         </p>
                         <p class="mt-1 text-sm font-bold text-slate-900" x-text="detail.dateFormatted"></p>
                     </div>
@@ -63,10 +63,10 @@
                     ></span>
                 </div>
 
-                {{-- Jumlah --}}
+                {{-- Amount --}}
                 <div>
                     <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                        Nominal Transaksi
+                        Amount
                     </p>
                     <p
                         class="mt-1 text-2xl font-black"
@@ -77,10 +77,10 @@
                     </p>
                 </div>
 
-                {{-- Keterangan --}}
+                {{-- Description --}}
                 <div>
                     <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                        Keterangan
+                        Description
                     </p>
                     <p
                         class="mt-1.5 whitespace-pre-line rounded-xl border border-slate-200/70 bg-white p-3.5 text-sm leading-relaxed text-slate-800"
@@ -92,11 +92,11 @@
                 <div class="border-t border-slate-100 pt-4">
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
-                            <p class="text-[11px] font-medium text-slate-400">Dibuat pada</p>
+                            <p class="text-[11px] font-medium text-slate-400">Created at</p>
                             <p class="mt-0.5 text-xs font-semibold text-slate-700" x-text="detail.created"></p>
                         </div>
                         <div>
-                            <p class="text-[11px] font-medium text-slate-400">Terakhir diperbarui</p>
+                            <p class="text-[11px] font-medium text-slate-400">Last updated</p>
                             <p class="mt-0.5 text-xs font-semibold text-slate-700" x-text="detail.updated"></p>
                         </div>
                     </div>
@@ -110,7 +110,7 @@
                     @click="closeModal()"
                     class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500/25 cursor-pointer"
                 >
-                    Tutup
+                    Close
                 </button>
             </div>
         </div>

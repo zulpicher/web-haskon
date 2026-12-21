@@ -10,14 +10,25 @@
             color: #222;
         }
 
+        .company {
+            text-align: center;
+            font-size: 11px;
+            font-weight: bold;
+            color: #555;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+
         h2 {
             text-align: center;
-            margin-bottom: 0;
+            margin-top: 0;
+            margin-bottom: 4px;
         }
 
         .period {
             text-align: center;
             margin-bottom: 16px;
+            color: #444;
         }
 
         .opening {
@@ -65,56 +76,46 @@
 
 <body>
 
-    <h2>LAPORAN BUKU KAS</h2>
+    <div class="company">PT HASKON CITRA PERDANA</div>
+    <h2>CASH BOOK REPORT</h2>
 
     <div class="period">
-        Periode
+        Period:
         {{ $report['start_date']->format('d/m/Y') }}
-        s/d
+        &ndash;
         {{ $report['end_date']->format('d/m/Y') }}
     </div>
 
-
-    {{-- Peringatan saldo negatif --}}
+    {{-- Negative balance warning --}}
     @if ($report['is_negative'])
-
         <div class="warning">
-            PERHATIAN: Saldo akhir periode berada di bawah nol.
+            NOTICE: Closing balance for this period is below zero.
         </div>
-
     @endif
 
-
-    {{-- Saldo awal --}}
+    {{-- Opening balance --}}
     <div class="opening">
-        Saldo per tanggal
-        {{ $report['start_date']->copy()->subDay()->format('d/m/Y') }}:
-
+        Opening Balance (as of {{ $report['start_date']->copy()->subDay()->format('d/m/Y') }}):
         <strong>
             Rp{{ number_format($report['opening_balance'], 0, ',', '.') }}
         </strong>
     </div>
 
-
-    {{-- Tabel transaksi --}}
+    {{-- Transaction table --}}
     <table>
-
         <thead>
             <tr>
-                <th>Tanggal</th>
-                <th>Keterangan</th>
-                <th class="text-right">Kas Masuk</th>
-                <th class="text-right">Kas Keluar</th>
-                <th class="text-right">Saldo</th>
+                <th>Date</th>
+                <th>Description</th>
+                <th class="text-right">Cash In</th>
+                <th class="text-right">Cash Out</th>
+                <th class="text-right">Balance</th>
             </tr>
         </thead>
 
         <tbody>
-
             @forelse ($report['rows'] as $row)
-
                 <tr>
-
                     <td>
                         {{ $row['date']->format('d/m/Y') }}
                     </td>
@@ -142,36 +143,28 @@
                     <td class="text-right">
                         Rp{{ number_format($row['balance'], 0, ',', '.') }}
                     </td>
-
                 </tr>
-
             @empty
-
                 <tr>
                     <td colspan="5" style="text-align: center;">
-                        Tidak ada transaksi pada periode ini.
+                        No transactions recorded in this period.
                     </td>
                 </tr>
-
             @endforelse
-
         </tbody>
-
     </table>
 
-
-    {{-- Total --}}
+    {{-- Totals --}}
     <div class="totals">
-
         <div>
-            Total Kas Masuk:
+            Total Cash In:
             <strong>
                 Rp{{ number_format($report['total_income'], 0, ',', '.') }}
             </strong>
         </div>
 
         <div>
-            Total Kas Keluar:
+            Total Cash Out:
             <strong>
                 Rp{{ number_format($report['total_expense'], 0, ',', '.') }}
             </strong>
@@ -179,13 +172,10 @@
 
         <div>
             <strong>
-                Saldo per tanggal
-                {{ $report['end_date']->format('d/m/Y') }}:
-
+                Closing Balance (as of {{ $report['end_date']->format('d/m/Y') }}):
                 Rp{{ number_format($report['closing_balance'], 0, ',', '.') }}
             </strong>
         </div>
-
     </div>
 
 </body>

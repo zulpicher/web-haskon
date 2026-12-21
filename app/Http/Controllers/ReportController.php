@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\ReportService;
-use Illuminate\Http\Request;
-use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\TransactionReportExport;
+use App\Services\ReportService;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ReportController extends Controller
@@ -37,7 +37,7 @@ class ReportController extends Controller
         ]);
 
         return $pdf->download(
-            'laporan-buku-kas-' . now()->format('Ymd-His') . '.pdf'
+            'cash-book-report-' . now()->format('Ymd-His') . '.pdf'
         );
     }
 
@@ -45,7 +45,7 @@ class ReportController extends Controller
     {
         $report = $this->resolveReport($request);
 
-        $filename = 'laporan-buku-kas-' . now()->format('Ymd-His') . '.xlsx';
+        $filename = 'cash-book-report-' . now()->format('Ymd-His') . '.xlsx';
 
         return Excel::download(
             new TransactionReportExport($report),

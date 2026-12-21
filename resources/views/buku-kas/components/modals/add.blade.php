@@ -1,5 +1,5 @@
 {{-- ========================================================= --}}
-{{-- MODAL TAMBAH TRANSAKSI --}}
+{{-- ADD TRANSACTION MODAL --}}
 {{-- ========================================================= --}}
 
 <div
@@ -24,10 +24,10 @@
         <div class="flex items-center justify-between border-b border-slate-200/80 bg-slate-50/60 px-6 py-4">
             <div>
                 <h3 class="text-lg font-bold text-slate-900">
-                    Tambah Transaksi
+                    Add Transaction
                 </h3>
                 <p class="mt-0.5 text-xs text-slate-500">
-                    Tambahkan pemasukan atau pengeluaran baru ke buku kas.
+                    Record a new cash in or cash out entry.
                 </p>
             </div>
 
@@ -35,7 +35,7 @@
                 type="button"
                 @click="closeModal()"
                 class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-200/60 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/25 cursor-pointer"
-                aria-label="Tutup modal"
+                aria-label="Close modal"
             >
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -52,10 +52,10 @@
             @csrf
 
             <div class="space-y-4">
-                {{-- Tanggal --}}
+                {{-- Date --}}
                 <div>
                     <label for="add_transaction_date" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">
-                        Tanggal
+                        Date
                     </label>
                     <input
                         type="date"
@@ -67,10 +67,10 @@
                     >
                 </div>
 
-                {{-- Jenis --}}
+                {{-- Type --}}
                 <div>
                     <label for="add_type" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">
-                        Jenis Transaksi
+                        Type
                     </label>
                     <select
                         name="type"
@@ -78,30 +78,30 @@
                         required
                         class="w-full rounded-xl border-slate-300 bg-white text-sm text-slate-900 shadow-2xs focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
                     >
-                        <option value="income">Pemasukan</option>
-                        <option value="expense">Pengeluaran</option>
+                        <option value="income">Cash In</option>
+                        <option value="expense">Cash Out</option>
                     </select>
                 </div>
 
-                {{-- Keterangan --}}
+                {{-- Description --}}
                 <div>
                     <label for="add_description" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">
-                        Keterangan
+                        Description
                     </label>
                     <textarea
                         name="description"
                         id="add_description"
                         rows="3"
                         required
-                        placeholder="Contoh: Pembelian ATK proyek"
+                        placeholder="e.g. Project office supplies"
                         class="w-full rounded-xl border-slate-300 bg-white text-sm text-slate-900 shadow-2xs placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
                     ></textarea>
                 </div>
 
-                {{-- Jumlah --}}
+                {{-- Amount --}}
                 <div>
                     <label for="add_amount" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">
-                        Jumlah
+                        Amount
                     </label>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm font-semibold text-slate-400">
@@ -128,14 +128,14 @@
                     @click="closeModal()"
                     class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500/25 cursor-pointer"
                 >
-                    Batal
+                    Cancel
                 </button>
 
                 <button
                     type="submit"
                     class="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white shadow-xs shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 cursor-pointer"
                 >
-                    Simpan Transaksi
+                    Save Transaction
                 </button>
             </div>
         </form>

@@ -4,22 +4,22 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
                 <h1 class="text-2xl font-bold text-slate-900 tracking-tight">
-                    Beranda
+                    Dashboard
                 </h1>
                 <p class="mt-0.5 text-sm font-medium text-slate-500">
-                    Selamat datang kembali, <span class="text-blue-700 font-semibold">{{ Auth::user()->name }}</span>
+                    Welcome back, <span class="text-blue-700 font-semibold">{{ Auth::user()->name }}</span>
                 </p>
             </div>
 
             <div class="flex items-center gap-2">
                 @if (Auth::user()->isAdmin())
                     <a href="{{ route('admin.groups.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/90 hover:bg-blue-100 transition">
-                        Kelola Group
+                        Manage Groups
                     </a>
                 @endif
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/90 shadow-2xs">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    Sistem Aktif
+                    System Online
                 </span>
             </div>
         </div>
@@ -30,7 +30,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
 
                 {{-- ================================================= --}}
-                {{-- 1. BUKU KAS --}}
+                {{-- 1. CASH BOOK --}}
                 {{-- ================================================= --}}
                 @if (Auth::user()->canAccessBukuKas())
                     <a href="{{ route('buku-kas.dashboard') }}" class="group flex flex-col justify-between haskon-card border border-slate-200/90 hover:border-blue-300 transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-blue-900/5 bg-white overflow-hidden relative">
@@ -43,8 +43,8 @@
                                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                                         </div>
                                         <div>
-                                            <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-700 transition">Buku Kas</h3>
-                                            <p class="mt-0.5 text-sm text-slate-500">Kelola pemasukan, pengeluaran, dan kondisi kas.</p>
+                                            <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-700 transition">Cash Book</h3>
+                                            <p class="mt-0.5 text-sm text-slate-500">Track cash in, cash out, and current balance.</p>
                                         </div>
                                     </div>
                                     <div class="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200/70 flex items-center justify-center text-slate-400 group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white transition flex-shrink-0">
@@ -57,18 +57,18 @@
                         @if(isset($bukuKasSummary))
                             <div class="p-6 pt-5">
                                 <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-200/70 group-hover:bg-blue-50/30 group-hover:border-blue-100 transition">
-                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Saldo saat ini</p>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Current Balance</p>
                                     <p class="mt-1 text-2xl font-black {{ $bukuKasSummary['balance'] < 0 ? 'text-rose-600' : 'text-slate-900' }}">
                                         Rp {{ number_format($bukuKasSummary['balance'], 0, ',', '.') }}
                                     </p>
                                     <div class="mt-3 pt-3 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
                                         <span class="font-medium text-emerald-700 flex items-center gap-1.5">
                                             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                            Masuk: <strong>Rp {{ number_format($bukuKasSummary['income'], 0, ',', '.') }}</strong>
+                                            Cash In: <strong>Rp {{ number_format($bukuKasSummary['income'], 0, ',', '.') }}</strong>
                                         </span>
                                         <span class="font-medium text-rose-700 flex items-center gap-1.5">
                                             <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                                            Keluar: <strong>Rp {{ number_format($bukuKasSummary['expense'], 0, ',', '.') }}</strong>
+                                            Cash Out: <strong>Rp {{ number_format($bukuKasSummary['expense'], 0, ',', '.') }}</strong>
                                         </span>
                                     </div>
                                 </div>
@@ -85,8 +85,8 @@
                                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
                                     </div>
                                     <div>
-                                        <h3 class="text-lg font-bold text-slate-500">Buku Kas</h3>
-                                        <p class="mt-0.5 text-sm text-slate-400">Kelola pemasukan, pengeluaran, dan laporan kas perusahaan.</p>
+                                        <h3 class="text-lg font-bold text-slate-500">Cash Book</h3>
+                                        <p class="mt-0.5 text-sm text-slate-400">Track cash in, cash out, and company cash reports.</p>
                                     </div>
                                 </div>
                             </div>
@@ -94,10 +94,10 @@
 
                         <div class="p-6 pt-5">
                             <div class="pt-5 border-t border-slate-200 flex items-center justify-between">
-                                <span class="text-xs font-medium text-slate-400">Akses terbatas</span>
+                                <span class="text-xs font-medium text-slate-400">Restricted access</span>
                                 <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-200">
                                     <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                                    Khusus Finance
+                                    Finance Only
                                 </span>
                             </div>
                         </div>
@@ -118,7 +118,7 @@
                                     </div>
                                     <div>
                                         <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-700 transition">Task Management</h3>
-                                        <p class="mt-0.5 text-sm text-slate-500">Kelola pekerjaan, tiket divisi, dan progres tim.</p>
+                                        <p class="mt-0.5 text-sm text-slate-500">Manage tasks, department tickets, and team progress.</p>
                                     </div>
                                 </div>
                                 <div class="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200/70 flex items-center justify-center text-slate-400 group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white transition flex-shrink-0">
@@ -132,7 +132,7 @@
                         <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-200/70 group-hover:bg-blue-50/30 group-hover:border-blue-100 transition">
                             <div class="flex items-center justify-between gap-2">
                                 <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                                    {{ $taskSummary['is_admin'] ? 'Task Aktif Perusahaan' : 'Tugas Masuk Aktif' }}
+                                    {{ $taskSummary['is_admin'] ? 'Active Company Tasks' : 'Assigned Active Tasks' }}
                                 </p>
                                 @if ($taskSummary['overdue'] > 0)
                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">
@@ -142,17 +142,17 @@
                             </div>
 
                             <p class="mt-1 text-2xl font-black text-slate-900">
-                                {{ $taskSummary['active'] }} <span class="text-sm font-semibold text-slate-500">pekerjaan</span>
+                                {{ $taskSummary['active'] }} <span class="text-sm font-semibold text-slate-500">{{ \Illuminate\Support\Str::plural('task', $taskSummary['active']) }}</span>
                             </p>
 
                             <div class="mt-3 pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
                                 <span class="font-medium text-amber-700 flex items-center gap-1.5">
                                     <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                                    Dikerjakan: <strong>{{ $taskSummary['in_progress'] }}</strong>
+                                    In Progress: <strong>{{ $taskSummary['in_progress'] }}</strong>
                                 </span>
                                 <span class="font-medium text-emerald-700 flex items-center gap-1.5">
                                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                    Selesai: <strong>{{ $taskSummary['completed'] }}</strong>
+                                    Completed: <strong>{{ $taskSummary['completed'] }}</strong>
                                 </span>
                             </div>
                         </div>
@@ -173,7 +173,7 @@
                                     </div>
                                     <div>
                                         <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-700 transition">Daily Report</h3>
-                                        <p class="mt-0.5 text-sm text-slate-500">Catat progres harian, kendala lapangan, dan dokumentasi.</p>
+                                        <p class="mt-0.5 text-sm text-slate-500">Log daily work progress, site issues, and photos.</p>
                                     </div>
                                 </div>
                                 <div class="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200/70 flex items-center justify-center text-slate-400 group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white transition flex-shrink-0">
@@ -187,50 +187,50 @@
                         <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-200/70 group-hover:bg-blue-50/30 group-hover:border-blue-100 transition">
                             @if ($dailyReportSummary['is_admin'])
                                 <div class="flex items-center justify-between gap-2">
-                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Lapor Hari Ini</p>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Submitted Today</p>
                                     @if ($dailyReportSummary['unreviewed'] > 0)
                                         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
-                                            {{ $dailyReportSummary['unreviewed'] }} belum diperiksa
+                                            {{ $dailyReportSummary['unreviewed'] }} pending review
                                         </span>
                                     @endif
                                 </div>
 
                                 <p class="mt-1 text-2xl font-black text-slate-900">
                                     {{ $dailyReportSummary['today_submitted'] }}
-                                    <span class="text-sm font-semibold text-slate-500">/ {{ $dailyReportSummary['total_employees'] }} karyawan</span>
+                                    <span class="text-sm font-semibold text-slate-500">/ {{ $dailyReportSummary['total_employees'] }} {{ \Illuminate\Support\Str::plural('employee', $dailyReportSummary['total_employees']) }}</span>
                                 </p>
 
                                 <div class="mt-3 pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
                                     <span class="font-medium text-slate-600">
-                                        Bulan ini: <strong>{{ $dailyReportSummary['monthly_total'] }} laporan</strong>
+                                        This month: <strong>{{ $dailyReportSummary['monthly_total'] }} {{ \Illuminate\Support\Str::plural('report', $dailyReportSummary['monthly_total']) }}</strong>
                                     </span>
-                                    <span class="font-semibold text-blue-600 group-hover:text-blue-700">Pantau Tim &rarr;</span>
+                                    <span class="font-semibold text-blue-600 group-hover:text-blue-700">View Team &rarr;</span>
                                 </div>
                             @else
                                 <div class="flex items-center justify-between gap-2">
-                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Status Hari Ini</p>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Today's Status</p>
                                     @if ($dailyReportSummary['has_reported_today'])
                                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">
-                                            Tercatat
+                                            Logged
                                         </span>
                                     @else
                                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
-                                            Wajib Isi
+                                            Due Today
                                         </span>
                                     @endif
                                 </div>
 
                                 <p class="mt-1 text-2xl font-black {{ $dailyReportSummary['has_reported_today'] ? 'text-emerald-600' : 'text-slate-900' }}">
-                                    {{ $dailyReportSummary['has_reported_today'] ? 'Sudah Lapor' : 'Belum Lapor' }}
+                                    {{ $dailyReportSummary['has_reported_today'] ? 'Submitted' : 'Not Submitted' }}
                                 </p>
 
                                 <div class="mt-3 pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
                                     <span class="font-medium text-slate-600">
-                                        Bulan ini: <strong>{{ $dailyReportSummary['monthly_total'] }}</strong>
+                                        This month: <strong>{{ $dailyReportSummary['monthly_total'] }}</strong>
                                     </span>
                                     <span class="font-medium text-emerald-700 flex items-center gap-1.5">
                                         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                        Diperiksa: <strong>{{ $dailyReportSummary['reviewed_total'] }}</strong>
+                                        Reviewed: <strong>{{ $dailyReportSummary['reviewed_total'] }}</strong>
                                     </span>
                                 </div>
                             @endif

@@ -25,19 +25,19 @@ class TaskObserver
             'cancelled' => 'Cancelled',
         ];
 
-        // 1. Deteksi perubahan Status
+        // 1. Detect Status change
         if ($task->wasChanged('status')) {
             $oldLabel = $statusLabels[$task->getOriginal('status')] ?? $task->getOriginal('status');
             $newLabel = $statusLabels[$task->status] ?? $task->status;
 
-            $statusLog = "mengubah status dari {$oldLabel} menjadi {$newLabel}";
+            $statusLog = "changed status from {$oldLabel} to {$newLabel}";
 
             if (
                 in_array($task->status, ['completed', 'cancelled'], true)
                 && filled($task->completion_note)
                 && ! $task->hasCompletionAttachment
             ) {
-                $statusLog .= " — Catatan: \"{$task->completion_note}\"";
+                $statusLog .= " — Note: \"{$task->completion_note}\"";
             }
 
             $logs[] = $statusLog;
@@ -45,24 +45,24 @@ class TaskObserver
             $this->notifyStakeholdersOnStatusChange($task, $actor->id, $actor->name, $newLabel);
         }
 
-        // 2. Deteksi perubahan Prioritas
+        // 2. Detect Priority change
         if ($task->wasChanged('priority')) {
             $oldPriority = strtoupper((string) $task->getOriginal('priority'));
             $newPriority = strtoupper((string) $task->priority);
-            $logs[] = "mengubah prioritas dari {$oldPriority} menjadi {$newPriority}";
+            $logs[] = "changed priority from {$oldPriority} to {$newPriority}";
         }
 
-        // 3. Deteksi perubahan Deadline
+        // 3. Detect Due Date change
         if ($task->wasChanged('due_date')) {
             $oldDate = $task->getOriginal('due_date')
                 ? Carbon::parse($task->getOriginal('due_date'))->format('d M Y')
-                : 'Tanpa Deadline';
+                : 'No Due Date';
             $newDate = $task->due_date
                 ? $task->due_date->format('d M Y')
-                : 'Tanpa Deadline';
+                : 'No Due Date';
 
             if ($oldDate !== $newDate) {
-                $logs[] = "mengubah deadline dari {$oldDate} menjadi {$newDate}";
+                $logs[] = "changed due date from {$oldDate} to {$newDate}";
             }
         }
 
@@ -70,7 +70,7 @@ class TaskObserver
             TaskComment::create([
                 'task_id' => $task->id,
                 'user_id' => $actor->id,
-                'comment' => $actor->name . ' ' . implode(', serta ', $logs) . '.',
+                'comment' => $actor->name . ' ' . implode(', and ', $logs) . '.',
                 'is_system' => true,
             ]);
         }
@@ -88,8 +88,8 @@ class TaskObserver
             $task->creator->notify(new TaskActivityNotification(
                 task: $task,
                 type: 'status_changed',
-                title: 'Status Tugas Diperbarui',
-                message: "{$actorName} mengubah status \"{$task->title}\" menjadi {$newLabel}.",
+                title: 'Task Status Updated',
+                message: "{$actorName} updated \"{$task->title}\" to {$newLabel}.",
                 actorName: $actorName,
                 targetTab: 'sent',
             ));
@@ -100,8 +100,8 @@ class TaskObserver
                 $assignee->notify(new TaskActivityNotification(
                     task: $task,
                     type: 'status_changed',
-                    title: 'Status Tugas Diperbarui',
-                    message: "{$actorName} mengubah status \"{$task->title}\" menjadi {$newLabel}.",
+                    title: 'Task Status Updated',
+                    message: "{$actorName} updated \"{$task->title}\" to {$newLabel}.",
                     actorName: $actorName,
                     targetTab: 'incoming',
                 ));

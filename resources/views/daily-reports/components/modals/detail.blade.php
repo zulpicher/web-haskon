@@ -12,7 +12,7 @@
         {{-- Header --}}
         <div class="px-6 py-4 border-b border-slate-200/80 bg-slate-50/60 flex items-start justify-between gap-4">
             <div>
-                <h3 class="text-lg font-bold text-slate-900">Detail Daily Report</h3>
+                <h3 class="text-lg font-bold text-slate-900">Daily Report Details</h3>
                 <p class="text-xs text-slate-500 mt-0.5">
                     <span class="font-semibold text-blue-700" x-text="detail?.user_name"></span>
                     &bull;
@@ -26,56 +26,56 @@
 
         {{-- Body --}}
         <div class="flex-1 overflow-y-auto p-6 space-y-5">
-            {{-- Info Ringkas --}}
+            {{-- Quick Info --}}
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-slate-50/80 border border-slate-200/80">
                 <div>
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Tanggal</p>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Date</p>
                     <p class="mt-0.5 text-sm font-bold text-slate-900" x-text="detail?.date_formatted"></p>
                 </div>
                 <div>
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Lokasi / Proyek</p>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Site / Location</p>
                     <p class="mt-0.5 text-sm font-semibold text-slate-800" x-text="detail?.location || '-'"></p>
                 </div>
                 <div>
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Status Pemeriksaan</p>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Review Status</p>
                     <template x-if="detail?.is_reviewed">
                         <p class="mt-0.5 text-xs font-bold text-emerald-700">
-                            Diperiksa oleh <span x-text="detail?.reviewer_name || 'Admin'"></span>
+                            Reviewed by <span x-text="detail?.reviewer_name || 'Admin'"></span>
                         </p>
                     </template>
                     <template x-if="!detail?.is_reviewed">
-                        <p class="mt-0.5 text-xs font-semibold text-slate-500">Menunggu pemeriksaan</p>
+                        <p class="mt-0.5 text-xs font-semibold text-slate-500">Pending review</p>
                     </template>
                 </div>
             </div>
 
-            {{-- Kegiatan Hari Ini --}}
+            {{-- Today's Activities --}}
             <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Kegiatan / Pekerjaan Hari Ini</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Today's Activities</p>
                 <div class="p-4 rounded-xl bg-white border border-slate-200/90 text-sm text-slate-800 whitespace-pre-line leading-relaxed" x-text="detail?.activities"></div>
             </div>
 
-            {{-- Kendala --}}
+            {{-- Obstacles --}}
             <template x-if="detail?.obstacles">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-wider text-rose-600 mb-1.5">Kendala / Hambatan</p>
+                    <p class="text-xs font-bold uppercase tracking-wider text-rose-600 mb-1.5">Issues / Obstacles</p>
                     <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200 text-sm text-rose-900 whitespace-pre-line" x-text="detail?.obstacles"></div>
                 </div>
             </template>
 
-            {{-- Rencana Besok --}}
+            {{-- Next Plan --}}
             <template x-if="detail?.next_plan">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Rencana Kerja Berikutnya</p>
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Next Plan</p>
                     <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80 text-sm text-slate-800 whitespace-pre-line" x-text="detail?.next_plan"></div>
                 </div>
             </template>
 
-            {{-- Galeri Foto Bukti --}}
+            {{-- Work Photos Gallery --}}
             <template x-if="detail?.attachments && detail.attachments.length > 0">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
-                        Foto Bukti Kerja (<span x-text="detail.attachments.length"></span>)
+                        Work Photos (<span x-text="detail.attachments.length"></span>)
                     </p>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <template x-for="att in detail.attachments" :key="att.id">
@@ -89,7 +89,7 @@
                                         :href="att.download_url"
                                         class="text-[11px] font-bold text-blue-600 hover:text-blue-800 flex-shrink-0"
                                     >
-                                        Unduh
+                                        Download
                                     </a>
                                 </div>
                             </div>
@@ -114,7 +114,7 @@
                                 : 'bg-emerald-600 text-white hover:bg-emerald-700'"
                         >
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                            <span x-text="detail?.is_reviewed ? 'Batalkan Tanda Periksa' : 'Tandai Sudah Diperiksa'"></span>
+                            <span x-text="detail?.is_reviewed ? 'Undo Review' : 'Mark as Reviewed'"></span>
                         </button>
                     </form>
                 @endif
@@ -125,7 +125,7 @@
                 @click="closeModal()"
                 class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
             >
-                Tutup Panel
+                Close
             </button>
         </div>
     </div>

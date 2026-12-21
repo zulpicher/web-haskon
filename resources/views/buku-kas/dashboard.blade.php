@@ -4,15 +4,15 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
                 <h2 class="font-bold text-2xl text-slate-900 tracking-tight">
-                    Buku Kas
+                    Cash Book
                 </h2>
                 <p class="text-sm font-medium text-slate-500 mt-0.5">
-                    Kelola kondisi, arus kas, dan aktivitas keuangan.
+                    Track cash flow, daily transactions, and current balance.
                 </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-                {{-- Tambah Transaksi --}}
+                {{-- Add Transaction --}}
                 <button
                     type="button"
                     onclick="window.dispatchEvent(new CustomEvent('open-add-modal'))"
@@ -21,10 +21,10 @@
                     <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/>
                     </svg>
-                    Tambah Transaksi
+                    Add Transaction
                 </button>
 
-                {{-- Rekap Laporan --}}
+                {{-- Reports --}}
                 <a
                     href="{{ route('buku-kas.reports.index') }}"
                     class="inline-flex items-center justify-center px-4 py-2 bg-white border border-slate-200/90 rounded-xl font-semibold text-sm text-slate-700 hover:bg-slate-50 hover:border-blue-300 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/25 transition shadow-2xs gap-2"
@@ -32,10 +32,10 @@
                     <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-6m3 6V7m3 10v-4m4 4H5a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2z"/>
                     </svg>
-                    Rekap Laporan
+                    Reports
                 </a>
 
-                {{-- Riwayat --}}
+                {{-- History --}}
                 <button
                     type="button"
                     onclick="window.dispatchEvent(new CustomEvent('open-history-modal'))"
@@ -44,7 +44,7 @@
                     <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
-                    Riwayat Transaksi
+                    History
                 </button>
             </div>
         </div>
@@ -63,7 +63,17 @@
         <div class="py-4">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-                {{-- WARNING SALDO NEGATIF --}}
+                {{-- FLASH SUCCESS --}}
+                @if (session('success'))
+                    <div class="mb-6 flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 shadow-2xs">
+                        <svg class="w-5 h-5 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                {{-- NEGATIVE BALANCE WARNING --}}
                 @if ($isNegative)
                     <div class="mb-6 flex items-start gap-3 bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3.5 rounded-xl shadow-2xs">
                         <div class="p-1.5 rounded-lg bg-rose-100 text-rose-700 flex-shrink-0">
@@ -72,13 +82,13 @@
                             </svg>
                         </div>
                         <div>
-                            <p class="font-bold text-sm text-rose-900">Peringatan Saldo Defisit</p>
-                            <p class="text-xs text-rose-700 mt-0.5">Saldo kas saat ini berada dalam kondisi negatif.</p>
+                            <p class="font-bold text-sm text-rose-900">Negative Balance Alert</p>
+                            <p class="text-xs text-rose-700 mt-0.5">Current cash balance is below zero.</p>
                         </div>
                     </div>
                 @endif
 
-                {{-- KOMPONEN UTAMA --}}
+                {{-- MAIN COMPONENTS --}}
                 @include('buku-kas.components.summary')
 
                 <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -93,7 +103,7 @@
             </div>
         </div>
 
-        {{-- KOMPONEN MODAL --}}
+        {{-- MODALS --}}
         @include('buku-kas.components.modals.add')
         @include('buku-kas.components.modals.edit')
         @include('buku-kas.components.modals.detail')

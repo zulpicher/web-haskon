@@ -15,7 +15,7 @@ class EnsureUserIsAdmin
         abort_unless(
             $request->user()?->isAdmin(),
             403,
-            'Halaman ini khusus Admin.'
+            'Access restricted to administrators.'
         );
 
         return $next($request);

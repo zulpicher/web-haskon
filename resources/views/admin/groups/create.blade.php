@@ -3,10 +3,10 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
                 <h2 class="text-2xl font-bold tracking-tight text-slate-900">
-                    Tambah Group Baru
+                    Create Group
                 </h2>
                 <p class="mt-0.5 text-sm font-medium text-slate-500">
-                    Buat divisi atau tim baru untuk mengorganisasi anggota dan task.
+                    Add a new department or team to organize members and tasks.
                 </p>
             </div>
 
@@ -14,7 +14,7 @@
                 href="{{ route('admin.groups.index') }}"
                 class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-200/90 text-slate-700 hover:bg-slate-50 hover:border-blue-300 hover:text-blue-700 shadow-2xs transition"
             >
-                &larr; Kembali ke Group
+                &larr; Back to Groups
             </a>
         </div>
     </x-slot>
@@ -27,10 +27,10 @@
                 <div class="p-6 sm:p-8">
                     <div class="mb-6">
                         <h1 class="text-lg font-bold text-slate-900">
-                            Informasi Group
+                            Group Details
                         </h1>
                         <p class="mt-0.5 text-xs text-slate-500">
-                            Isi nama dan deskripsi singkat fungsi divisi atau tim kerja.
+                            Enter a clear name and short description for this team.
                         </p>
                     </div>
 
@@ -44,7 +44,7 @@
                         {{-- Name --}}
                         <div>
                             <label for="name" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">
-                                Nama Group
+                                Group Name
                             </label>
                             <input
                                 id="name"
@@ -53,7 +53,7 @@
                                 value="{{ old('name') }}"
                                 required
                                 autofocus
-                                placeholder="Contoh: IT & Sistem"
+                                placeholder="e.g. IT & Systems"
                                 class="block w-full rounded-xl border-slate-300 bg-white text-sm text-slate-900 shadow-2xs placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
                             >
                             @error('name')
@@ -64,13 +64,13 @@
                         {{-- Description --}}
                         <div>
                             <label for="description" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">
-                                Deskripsi
+                                Description
                             </label>
                             <textarea
                                 id="description"
                                 name="description"
                                 rows="4"
-                                placeholder="Jelaskan fungsi atau tanggung jawab group..."
+                                placeholder="Briefly describe this group's responsibilities..."
                                 class="block w-full rounded-xl border-slate-300 bg-white text-sm text-slate-900 shadow-2xs placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
                             >{{ old('description') }}</textarea>
                             @error('description')
@@ -84,14 +84,14 @@
                                 href="{{ route('admin.groups.index') }}"
                                 class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-slate-700 transition hover:bg-slate-50"
                             >
-                                Batal
+                                Cancel
                             </a>
 
                             <button
                                 type="submit"
                                 class="rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white shadow-xs shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 cursor-pointer"
                             >
-                                Simpan Group
+                                Create Group
                             </button>
                         </div>
                     </form>

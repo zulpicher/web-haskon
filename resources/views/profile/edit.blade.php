@@ -5,13 +5,13 @@
             <div>
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200/80 text-[11px] font-bold uppercase tracking-wider mb-2">
                     <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-                    Pengaturan Akun
+                    Account Settings
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
-                    Profil Pengguna
+                    My Profile
                 </h1>
                 <p class="text-sm text-slate-500 mt-1">
-                    Kelola data personal, kredensial keamanan kata sandi, dan privasi akun Anda.
+                    Manage your personal details, password security, and account settings.
                 </p>
             </div>
         </div>

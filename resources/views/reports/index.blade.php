@@ -1,5 +1,5 @@
 {{-- ========================================================= --}}
-{{-- HALAMAN LAPORAN BUKU KAS --}}
+{{-- CASH BOOK REPORTS PAGE --}}
 {{-- ========================================================= --}}
 
 <x-app-layout>
@@ -8,10 +8,10 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
                 <h2 class="text-2xl font-bold tracking-tight text-slate-900">
-                    Laporan Buku Kas
+                    Cash Book Reports
                 </h2>
                 <p class="mt-0.5 text-sm font-medium text-slate-500">
-                    Buat dan unduh rekap aktivitas keuangan berdasarkan periode.
+                    Generate and export cash flow statements by period.
                 </p>
             </div>
 
@@ -22,7 +22,7 @@
                 <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>
-                Kembali ke Buku Kas
+                Back to Cash Book
             </a>
         </div>
     </x-slot>
@@ -31,7 +31,7 @@
         <div class="mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             {{-- ================================================= --}}
-            {{-- FORM PARAMETER LAPORAN --}}
+            {{-- REPORT PARAMETERS FORM --}}
             {{-- ================================================= --}}
             <div class="haskon-card overflow-hidden">
                 <div class="border-b border-slate-200/80 bg-white px-6 py-4 flex items-center gap-3">
@@ -42,10 +42,10 @@
                     </div>
                     <div>
                         <h3 class="text-base font-bold text-slate-900">
-                            Parameter Laporan
+                            Report Parameters
                         </h3>
                         <p class="text-xs text-slate-500">
-                            Tentukan jenis dan periode laporan yang ingin ditampilkan.
+                            Select the report type and date range.
                         </p>
                     </div>
                 </div>
@@ -59,14 +59,14 @@
                     }"
                 >
                     <div class="space-y-6">
-                        {{-- JENIS LAPORAN --}}
+                        {{-- REPORT TYPE --}}
                         <div>
                             <label class="mb-2.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">
-                                Jenis Laporan
+                                Report Type
                             </label>
 
                             <div class="flex flex-col gap-3 sm:flex-row sm:gap-4">
-                                {{-- Bulanan --}}
+                                {{-- Monthly --}}
                                 <label
                                     class="inline-flex cursor-pointer items-center rounded-xl border px-4 py-3 transition"
                                     :class="reportType === 'monthly'
@@ -81,7 +81,7 @@
                                         class="border-slate-300 text-blue-600 focus:ring-blue-500"
                                     >
                                     <span class="ml-3 text-sm font-semibold">
-                                        Laporan Bulanan
+                                        Monthly Report
                                     </span>
                                 </label>
 
@@ -100,16 +100,16 @@
                                         class="border-slate-300 text-blue-600 focus:ring-blue-500"
                                     >
                                     <span class="ml-3 text-sm font-semibold">
-                                        Periode Custom
+                                        Custom Date Range
                                     </span>
                                 </label>
                             </div>
                         </div>
 
-                        {{-- LAPORAN BULANAN --}}
+                        {{-- MONTHLY REPORT --}}
                         <div x-show="reportType === 'monthly'" x-transition>
                             <label for="month" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">
-                                Bulan
+                                Month
                             </label>
                             <input
                                 type="month"
@@ -121,7 +121,7 @@
                             >
                         </div>
 
-                        {{-- PERIODE CUSTOM --}}
+                        {{-- CUSTOM PERIOD --}}
                         <div
                             x-show="reportType === 'custom'"
                             x-transition
@@ -129,7 +129,7 @@
                         >
                             <div>
                                 <label for="start_date" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">
-                                    Tanggal Mulai
+                                    Start Date
                                 </label>
                                 <input
                                     type="date"
@@ -143,7 +143,7 @@
 
                             <div>
                                 <label for="end_date" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">
-                                    Tanggal Akhir
+                                    End Date
                                 </label>
                                 <input
                                     type="date"
@@ -165,14 +165,14 @@
                                 <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m2.35-5.65a8 8 0 11-16 0 8 8 0 0116 0z" />
                                 </svg>
-                                Tampilkan Laporan
+                                Generate Report
                             </button>
 
                             <a
                                 href="{{ route('buku-kas.dashboard') }}"
                                 class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500/25"
                             >
-                                Kembali ke Buku Kas
+                                Back to Cash Book
                             </a>
                         </div>
                     </div>
@@ -180,7 +180,7 @@
             </div>
 
             {{-- ========================================================= --}}
-            {{-- HASIL LAPORAN --}}
+            {{-- REPORT RESULTS --}}
             {{-- ========================================================= --}}
             @isset($report)
                 <div class="haskon-card overflow-hidden">
@@ -189,10 +189,10 @@
                         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <div>
                                 <h3 class="text-lg font-bold text-slate-900">
-                                    Hasil Laporan
+                                    Report Summary
                                 </h3>
                                 <p class="mt-0.5 text-xs text-slate-500">
-                                    Ringkasan dan rincian mutasi transaksi pada periode terpilih.
+                                    Summary and running balance for the selected period.
                                 </p>
                             </div>
 
@@ -215,52 +215,52 @@
                             </svg>
                             <div>
                                 <p class="text-sm font-bold text-rose-900">
-                                    Saldo akhir periode negatif
+                                    Negative closing balance
                                 </p>
                                 <p class="mt-0.5 text-xs text-rose-700">
-                                    Periksa kembali aktivitas pemasukan dan pengeluaran pada periode ini.
+                                    Please review cash in and cash out entries for this period.
                                 </p>
                             </div>
                         </div>
                     @endif
 
-                    {{-- SUMMARY 4 KARTU --}}
+                    {{-- 4 SUMMARY CARDS --}}
                     <div class="grid grid-cols-1 gap-4 px-6 py-6 md:grid-cols-2 xl:grid-cols-4">
-                        {{-- Saldo Awal --}}
+                        {{-- Opening Balance --}}
                         <div class="rounded-xl border border-slate-200/80 bg-slate-50/80 p-4">
                             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                                Saldo Awal
+                                Opening Balance
                             </p>
                             <p class="mt-2 text-xl font-black text-slate-900">
                                 Rp{{ number_format($report['opening_balance'], 0, ',', '.') }}
                             </p>
                         </div>
 
-                        {{-- Kas Masuk --}}
+                        {{-- Cash In --}}
                         <div class="rounded-xl border border-emerald-200/70 bg-emerald-50/40 p-4">
                             <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">
-                                Kas Masuk
+                                Cash In
                             </p>
                             <p class="mt-2 text-xl font-black text-emerald-600">
                                 Rp{{ number_format($report['total_income'], 0, ',', '.') }}
                             </p>
                         </div>
 
-                        {{-- Kas Keluar --}}
+                        {{-- Cash Out --}}
                         <div class="rounded-xl border border-rose-200/70 bg-rose-50/40 p-4">
                             <p class="text-xs font-semibold uppercase tracking-wider text-rose-700">
-                                Kas Keluar
+                                Cash Out
                             </p>
                             <p class="mt-2 text-xl font-black text-rose-600">
                                 Rp{{ number_format($report['total_expense'], 0, ',', '.') }}
                             </p>
                         </div>
 
-                        {{-- Saldo Akhir (Signature Gradient) --}}
+                        {{-- Closing Balance (Signature Gradient) --}}
                         <div class="relative overflow-hidden rounded-xl p-4 text-white {{ $report['is_negative'] ? 'bg-gradient-to-br from-rose-600 to-red-700 shadow-md shadow-rose-600/20' : 'haskon-card-hero' }}">
                             <div class="absolute -right-6 -top-6 w-20 h-20 bg-white/15 rounded-full blur-xl pointer-events-none"></div>
                             <p class="text-xs font-semibold uppercase tracking-wider {{ $report['is_negative'] ? 'text-rose-100' : 'text-blue-100' }}">
-                                Saldo Akhir
+                                Closing Balance
                             </p>
                             <p class="mt-2 text-xl font-black text-white">
                                 Rp{{ number_format($report['closing_balance'], 0, ',', '.') }}
@@ -268,7 +268,7 @@
                         </div>
                     </div>
 
-                    {{-- DETAIL TRANSAKSI --}}
+                    {{-- TRANSACTION DETAILS --}}
                     <div class="px-6 pb-6">
                         <div class="overflow-hidden rounded-xl border border-slate-200/90">
                             <div class="overflow-x-auto">
@@ -276,19 +276,19 @@
                                     <thead class="bg-slate-50/90">
                                         <tr>
                                             <th class="whitespace-nowrap px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                                Tanggal
+                                                Date
                                             </th>
                                             <th class="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                                Keterangan
+                                                Description
                                             </th>
                                             <th class="whitespace-nowrap px-4 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                                Kas Masuk
+                                                Cash In
                                             </th>
                                             <th class="whitespace-nowrap px-4 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                                Kas Keluar
+                                                Cash Out
                                             </th>
                                             <th class="whitespace-nowrap px-4 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                                Saldo
+                                                Balance
                                             </th>
                                         </tr>
                                     </thead>
@@ -323,7 +323,7 @@
                                         @empty
                                             <tr>
                                                 <td colspan="5" class="px-4 py-10 text-center text-sm text-slate-500">
-                                                    Tidak ada transaksi pada periode ini.
+                                                    No transactions found for this period.
                                                 </td>
                                             </tr>
                                         @endforelse
@@ -336,7 +336,7 @@
                     {{-- EXPORT --}}
                     <div class="flex flex-wrap items-center gap-3 border-t border-slate-200/80 bg-slate-50/40 px-6 py-4">
                         <span class="mr-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                            Export laporan:
+                            Export:
                         </span>
 
                         <a

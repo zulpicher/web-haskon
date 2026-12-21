@@ -3,11 +3,9 @@
 {{-- ================================================= --}}
 
 @php
-    // 1. Ambil data 10 tahun terakhir langsung dari model
     $now = now();
     $transactions = \App\Models\Transaction::where('created_at', '>=', $now->copy()->subYears(10))->get();
 
-    // 2. Siapkan kerangka data kosong
     $chartData = [
         'monthly' => ['labels' => [], 'income' => [], 'expense' => []],
         'yearly' => ['labels' => [], 'income' => [], 'expense' => []],
@@ -15,38 +13,37 @@
         'ten_years' => ['labels' => [], 'income' => [], 'expense' => []],
     ];
 
-    // --- Setup Bulan Ini (Tanggal 1 s/d Akhir Bulan) ---
+    // --- This Month (Day 1 to End of Month) ---
     for ($i = 1; $i <= $now->daysInMonth; $i++) {
-        $chartData['monthly']['labels'][] = (string)$i;
+        $chartData['monthly']['labels'][] = (string) $i;
         $chartData['monthly']['income'][$i] = 0;
         $chartData['monthly']['expense'][$i] = 0;
     }
 
-    // --- Setup Tahun Ini (Januari - Desember) ---
-    $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    // --- This Year (Jan - Dec) ---
+    $months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     foreach ($months as $k => $m) {
         $chartData['yearly']['labels'][] = $m;
-        $chartData['yearly']['income'][$k+1] = 0;
-        $chartData['yearly']['expense'][$k+1] = 0;
+        $chartData['yearly']['income'][$k + 1] = 0;
+        $chartData['yearly']['expense'][$k + 1] = 0;
     }
 
-    // --- Setup 5 Tahun Terakhir ---
+    // --- Last 5 Years ---
     for ($i = 4; $i >= 0; $i--) {
         $year = $now->year - $i;
-        $chartData['five_years']['labels'][] = (string)$year;
+        $chartData['five_years']['labels'][] = (string) $year;
         $chartData['five_years']['income'][$year] = 0;
         $chartData['five_years']['expense'][$year] = 0;
     }
 
-    // --- Setup 10 Tahun Terakhir ---
+    // --- Last 10 Years ---
     for ($i = 9; $i >= 0; $i--) {
         $year = $now->year - $i;
-        $chartData['ten_years']['labels'][] = (string)$year;
+        $chartData['ten_years']['labels'][] = (string) $year;
         $chartData['ten_years']['income'][$year] = 0;
         $chartData['ten_years']['expense'][$year] = 0;
     }
 
-    // 3. Kelompokkan Data ke dalam Masing-Masing Kategori
     foreach ($transactions as $t) {
         $amount = (float) $t->amount;
         $isIncome = in_array(strtolower($t->type), ['income', 'pemasukan', 'in']);
@@ -73,7 +70,6 @@
         }
     }
 
-    // 4. Bersihkan Array agar index-nya berurutan untuk JavaScript
     foreach (['monthly', 'yearly', 'five_years', 'ten_years'] as $period) {
         $chartData[$period]['income'] = array_values($chartData[$period]['income']);
         $chartData[$period]['expense'] = array_values($chartData[$period]['expense']);
@@ -81,7 +77,7 @@
 @endphp
 
 @once
-    <script src="[https://cdn.jsdelivr.net/npm/chart.js](https://cdn.jsdelivr.net/npm/chart.js)"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 @endonce
 
 <div x-data="financialLineChart(@js($chartData))" class="haskon-card bg-white border border-slate-200/90 overflow-hidden">
@@ -95,25 +91,25 @@
                 </svg>
             </div>
             <div>
-                <h3 class="text-base font-bold text-slate-900 tracking-tight">Tren Keuangan</h3>
-                <p class="text-xs text-slate-500">Perbandingan arus kas masuk dan keluar</p>
+                <h3 class="text-base font-bold text-slate-900 tracking-tight">Cash Flow Trend</h3>
+                <p class="text-xs text-slate-500">Cash in vs. cash out comparison</p>
             </div>
         </div>
 
-        {{-- Dropdown Pengubah Sumbu X --}}
+        {{-- Period Selector --}}
         <select
             x-model="period"
             @change="updateChart()"
             class="rounded-xl border-slate-300 text-xs font-semibold text-slate-700 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 cursor-pointer shadow-2xs py-2"
         >
-            <option value="monthly">Bulan Ini (Harian)</option>
-            <option value="yearly">Tahun Ini (Bulanan)</option>
-            <option value="five_years">5 Tahun Terakhir</option>
-            <option value="ten_years">10 Tahun Terakhir</option>
+            <option value="monthly">This Month (Daily)</option>
+            <option value="yearly">This Year (Monthly)</option>
+            <option value="five_years">Last 5 Years</option>
+            <option value="ten_years">Last 10 Years</option>
         </select>
     </div>
 
-    {{-- Area Canvas --}}
+    {{-- Canvas Area --}}
     <div class="p-5">
         <div class="relative w-full h-[320px]">
             <canvas id="financialChartCanvas"></canvas>
@@ -121,7 +117,7 @@
     </div>
 </div>
 
-{{-- Logika Alpine & Chart.js --}}
+{{-- Alpine & Chart.js Logic --}}
 <script>
     document.addEventListener('alpine:init', () => {
         Alpine.data('financialLineChart', (chartData) => ({
@@ -183,7 +179,7 @@
                                 ticks: {
                                     color: '#64748b',
                                     callback: function(value) {
-                                        return new Intl.NumberFormat('id-ID', {
+                                        return new Intl.NumberFormat('en-US', {
                                             notation: "compact",
                                             compactDisplay: "short"
                                         }).format(value);
@@ -206,7 +202,7 @@
                     labels: currentData.labels,
                     datasets: [
                         {
-                            label: 'Pemasukan',
+                            label: 'Cash In',
                             data: currentData.income,
                             borderColor: '#059669',
                             backgroundColor: 'rgba(5, 150, 105, 0.1)',
@@ -217,7 +213,7 @@
                             pointHoverRadius: 5
                         },
                         {
-                            label: 'Pengeluaran',
+                            label: 'Cash Out',
                             data: currentData.expense,
                             borderColor: '#e11d48',
                             backgroundColor: 'rgba(225, 29, 72, 0.1)',

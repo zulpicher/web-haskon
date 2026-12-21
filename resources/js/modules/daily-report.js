@@ -107,7 +107,7 @@ export default function dailyReport() {
             const linesToAdd = [];
 
             this.todayTasks.forEach((task) => {
-                const badge = task.status === 'completed' ? '[Selesai]' : '[Progres]';
+                const badge = task.status === 'completed' ? '[Completed]' : '[In Progress]';
                 const line = `- ${badge} ${task.title}`;
                 if (!currentText.includes(task.title)) {
                     linesToAdd.push(line);

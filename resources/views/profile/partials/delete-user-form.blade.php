@@ -1,21 +1,21 @@
 <section class="space-y-6">
     <header>
         <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold uppercase tracking-wider mb-2">
-            Zona Berbahaya
+            Danger Zone
         </div>
         <h2 class="text-base font-bold text-slate-900">
-            {{ __('Hapus Akun Pengguna') }}
+            Delete Account
         </h2>
 
         <p class="mt-1 text-xs text-slate-500 leading-relaxed">
-            {{ __('Setelah akun Anda dihapus, semua data dan riwayat terkait akun ini akan dihapus permanen. Pastikan Anda telah mengamankan data yang Anda perlukan sebelum melanjutkan.') }}
+            Once your account is deleted, all associated data will be permanently removed. Please back up any important records before proceeding.
         </p>
     </header>
 
     <x-danger-button
         x-data=""
         x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')"
-    >{{ __('Hapus Akun') }}</x-danger-button>
+    >Delete Account</x-danger-button>
 
     <x-modal name="confirm-user-deletion" :show="$errors->userDeletion->isNotEmpty()" focusable>
         <form method="post" action="{{ route('profile.destroy') }}" class="p-6 sm:p-8">
@@ -30,27 +30,27 @@
                 </div>
                 <div>
                     <h2 class="text-lg font-bold text-slate-900">
-                        {{ __('Konfirmasi Penghapusan Akun') }}
+                        Confirm Account Deletion
                     </h2>
                     <p class="text-xs text-slate-500">
-                        {{ __('Tindakan ini permanen dan tidak dapat dipulihkan.') }}
+                        This action is permanent and cannot be undone.
                     </p>
                 </div>
             </div>
 
             <p class="text-xs text-slate-600 leading-relaxed">
-                {{ __('Silakan masukkan kata sandi akun Anda untuk mengonfirmasi bahwa Anda benar-benar ingin menghapus akun ini secara permanen.') }}
+                Please enter your password to confirm permanent deletion of your account.
             </p>
 
             <div class="mt-4">
-                <x-input-label for="password" value="{{ __('Password') }}" class="sr-only" />
+                <x-input-label for="password" value="Password" class="sr-only" />
 
                 <x-text-input
                     id="password"
                     name="password"
                     type="password"
                     class="mt-1 block w-full sm:w-3/4"
-                    placeholder="{{ __('Masukkan kata sandi Anda') }}"
+                    placeholder="Enter your password"
                 />
 
                 <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-1.5" />
@@ -58,11 +58,11 @@
 
             <div class="mt-6 flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
                 <x-secondary-button x-on:click="$dispatch('close')">
-                    {{ __('Batal') }}
+                    Cancel
                 </x-secondary-button>
 
                 <x-danger-button>
-                    {{ __('Ya, Hapus Akun') }}
+                    Yes, Delete Account
                 </x-danger-button>
             </div>
         </form>

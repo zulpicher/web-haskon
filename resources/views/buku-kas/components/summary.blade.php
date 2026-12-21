@@ -6,11 +6,11 @@
     <div class="mb-4 flex items-center justify-between">
         <div>
             <h3 class="text-lg font-bold text-slate-900 tracking-tight">
-                Ringkasan Keuangan
+                Financial Summary
             </h3>
 
             <p class="mt-0.5 text-xs font-medium text-slate-500">
-                Kondisi dan arus kas per bulan {{ now()->translatedFormat('F Y') }}.
+                Cash position and monthly flow for {{ now()->translatedFormat('F Y') }}.
             </p>
         </div>
 
@@ -20,7 +20,7 @@
     </div>
 
     <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {{-- Saldo Saat Ini (Signature Blue-Indigo Gradient / Rose Alert Gradient) --}}
+        {{-- Current Balance (Signature Blue-Indigo Gradient / Rose Alert Gradient) --}}
         <div class="relative overflow-hidden rounded-2xl p-5 text-white {{ $isNegative ? 'bg-gradient-to-br from-rose-600 via-rose-600 to-red-700 shadow-lg shadow-rose-600/20 border border-rose-500/30' : 'haskon-card-hero' }}">
             <div class="absolute -right-8 -top-8 w-32 h-32 bg-white/15 rounded-full blur-2xl pointer-events-none"></div>
             <div class="absolute -left-6 -bottom-8 w-24 h-24 bg-sky-300/15 rounded-full blur-xl pointer-events-none"></div>
@@ -28,7 +28,7 @@
             <div class="flex items-center justify-between relative z-10">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider {{ $isNegative ? 'text-rose-100' : 'text-blue-100' }}">
-                        Saldo Saat Ini
+                        Current Balance
                     </p>
 
                     <p class="mt-2 text-2xl font-black text-white tracking-tight">
@@ -37,7 +37,7 @@
 
                     <div class="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-xs font-medium text-white backdrop-blur-xs">
                         <span class="w-1.5 h-1.5 rounded-full {{ $isNegative ? 'bg-rose-200 animate-pulse' : 'bg-emerald-300' }}"></span>
-                        <span>Status: {{ $isNegative ? 'Defisit' : 'Surplus / Aman' }}</span>
+                        <span>Status: {{ $isNegative ? 'Deficit' : 'Healthy' }}</span>
                     </div>
                 </div>
 
@@ -50,12 +50,12 @@
             </div>
         </div>
 
-        {{-- Pemasukan --}}
+        {{-- Cash In --}}
         <div class="haskon-card p-5 bg-white border border-slate-200/90 relative overflow-hidden">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        Pemasukan Bulan Ini
+                        Cash In (This Month)
                     </p>
 
                     <p class="mt-2 text-2xl font-black text-emerald-600">
@@ -63,7 +63,7 @@
                     </p>
 
                     <p class="mt-2 text-xs text-slate-400">
-                        Total penerimaan dana periode ini
+                        Total cash received this month
                     </p>
                 </div>
 
@@ -75,12 +75,12 @@
             </div>
         </div>
 
-        {{-- Pengeluaran --}}
+        {{-- Cash Out --}}
         <div class="haskon-card p-5 bg-white border border-slate-200/90 relative overflow-hidden">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        Pengeluaran Bulan Ini
+                        Cash Out (This Month)
                     </p>
 
                     <p class="mt-2 text-2xl font-black text-rose-600">
@@ -88,7 +88,7 @@
                     </p>
 
                     <p class="mt-2 text-xs text-slate-400">
-                        Total pengeluaran dana periode ini
+                        Total cash spent this month
                     </p>
                 </div>
 

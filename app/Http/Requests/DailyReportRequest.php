@@ -74,7 +74,7 @@ class DailyReportRequest extends FormRequest
                 if (($remainingCount + $newFilesCount) > 3) {
                     $validator->errors()->add(
                         'attachments',
-                        'Total foto bukti dalam satu laporan maksimal 3 file.'
+                        'A daily report can have up to 3 photo attachments in total.'
                     );
                 }
             },
@@ -84,19 +84,19 @@ class DailyReportRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'report_date.required' => 'Tanggal laporan wajib diisi.',
-            'report_date.date' => 'Format tanggal laporan tidak valid.',
-            'report_date.before_or_equal' => 'Tanggal laporan tidak boleh melebihi hari ini.',
-            'report_date.after_or_equal' => 'Laporan hanya dapat diisi untuk hari ini atau kemarin (H-1).',
-            'report_date.unique' => 'Laporan untuk tanggal tersebut sudah ada. Silakan edit laporan yang sudah dibuat.',
-            'location.max' => 'Lokasi kerja maksimal 150 karakter.',
-            'activities.required' => 'Kegiatan / pekerjaan hari ini wajib diisi.',
-            'activities.max' => 'Rincian kegiatan maksimal 5000 karakter.',
-            'obstacles.max' => 'Catatan kendala maksimal 3000 karakter.',
-            'next_plan.max' => 'Rencana besok maksimal 3000 karakter.',
-            'attachments.max' => 'Maksimal 3 foto bukti yang dapat diunggah.',
-            'attachments.*.mimes' => 'Lampiran harus berupa gambar (JPG, PNG, atau WEBP).',
-            'attachments.*.max' => 'Ukuran setiap foto maksimal 5 MB.',
+            'report_date.required' => 'Report date is required.',
+            'report_date.date' => 'Please enter a valid report date.',
+            'report_date.before_or_equal' => 'Report date cannot be in the future.',
+            'report_date.after_or_equal' => 'Reports can only be submitted for today or yesterday.',
+            'report_date.unique' => 'A report for this date already exists. Please edit your existing report.',
+            'location.max' => 'Site / location may not exceed 150 characters.',
+            'activities.required' => "Today's activities are required.",
+            'activities.max' => 'Activities may not exceed 5000 characters.',
+            'obstacles.max' => 'Issues / obstacles may not exceed 3000 characters.',
+            'next_plan.max' => "Tomorrow's plan may not exceed 3000 characters.",
+            'attachments.max' => 'You may upload up to 3 photos.',
+            'attachments.*.mimes' => 'Attachments must be images (JPG, PNG, or WEBP).',
+            'attachments.*.max' => 'Each photo may not exceed 5 MB.',
         ];
     }
 }
