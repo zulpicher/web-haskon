@@ -1,14 +1,24 @@
 @php
-    $isCoreGroup = strcasecmp($group->name, 'Finance') === 0;
+    $isCoreGroup = $group->isSystemGroup();
 @endphp
 
 <x-app-layout>
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-                <h2 class="text-2xl font-bold tracking-tight text-slate-900">
-                    Manage Group: {{ $group->name }}
-                </h2>
+                <div class="flex items-center gap-2.5">
+                    <h2 class="text-2xl font-bold tracking-tight text-slate-900">
+                        Manage Group: {{ $group->name }}
+                    </h2>
+                    @if ($isCoreGroup)
+                        <span class="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-blue-700 border border-blue-200/80">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            </svg>
+                            Core
+                        </span>
+                    @endif
+                </div>
                 <p class="mt-0.5 text-sm font-medium text-slate-500">
                     Update group details and manage team members.
                 </p>
@@ -33,6 +43,17 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     {{ session('success') }}
+                </div>
+            @endif
+
+            {{-- Error --}}
+            @if ($errors->any())
+                <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 shadow-2xs">
+                    <ul class="list-disc space-y-1 pl-5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
                 </div>
             @endif
 
@@ -66,10 +87,9 @@
                                 id="name"
                                 name="name"
                                 type="text"
-                                value="{{ old('name', $group->name) }}"
-                                required
-                                @if ($isCoreGroup) readonly @endif
-                                class="block w-full rounded-xl border-slate-300 text-sm text-slate-900 shadow-2xs focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 {{ $isCoreGroup ? 'bg-slate-50 cursor-not-allowed text-slate-600' : 'bg-white' }}"
+                                value="{{ $isCoreGroup ? $group->name : old('name', $group->name) }}"
+                                @if ($isCoreGroup) readonly @else required @endif
+                                class="block w-full rounded-xl border-slate-300 text-sm shadow-2xs focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 {{ $isCoreGroup ? 'bg-slate-50 cursor-not-allowed text-slate-600' : 'bg-white text-slate-900' }}"
                             >
                             @if ($isCoreGroup)
                                 <p class="mt-1.5 text-xs text-slate-500">Core system group name is locked because it controls Cash Book access.</p>

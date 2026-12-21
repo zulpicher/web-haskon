@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Group;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class GroupController extends Controller
@@ -13,6 +15,7 @@ class GroupController extends Controller
     public function index()
     {
         $groups = Group::withCount('users', 'tasks')
+            ->orderByRaw('CASE WHEN LOWER(name) = ? THEN 0 ELSE 1 END', [strtolower(Group::ACCOUNTANT)])
             ->latest()
             ->paginate(10);
 
@@ -31,7 +34,10 @@ class GroupController extends Controller
             'description' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        Group::create($validated);
+        Group::create([
+            'name' => trim($validated['name']),
+            'description' => $validated['description'] ?? null,
+        ]);
 
         return redirect()
             ->route('admin.groups.index')
@@ -59,18 +65,46 @@ class GroupController extends Controller
 
     public function update(Request $request, Group $group)
     {
+        if ($group->isSystemGroup()) {
+            if (
+                $request->filled('name')
+                && strcasecmp(trim((string) $request->input('name')), Group::ACCOUNTANT) !== 0
+            ) {
+                return back()
+                    ->withInput()
+                    ->withErrors([
+                        'name' => 'The "' . Group::ACCOUNTANT . '" group name is locked because it controls Cash Book access.',
+                    ]);
+            }
+
+            $validated = $request->validate([
+                'description' => ['nullable', 'string', 'max:1000'],
+            ]);
+
+            $group->update([
+                'name' => Group::ACCOUNTANT,
+                'description' => $validated['description'] ?? null,
+            ]);
+
+            return redirect()
+                ->route('admin.groups.edit', $group)
+                ->with('success', 'Group updated successfully.');
+        }
+
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', Rule::unique('groups', 'name')->ignore($group->id)],
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('groups', 'name')->ignore($group->id),
+            ],
             'description' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        if (strcasecmp($group->name, 'Finance') === 0 && strcasecmp($validated['name'], 'Finance') !== 0) {
-            return back()
-                ->withInput()
-                ->withErrors(['name' => 'The "Finance" group name cannot be changed because it controls Cash Book access.']);
-        }
-
-        $group->update($validated);
+        $group->update([
+            'name' => trim($validated['name']),
+            'description' => $validated['description'] ?? null,
+        ]);
 
         return redirect()
             ->route('admin.groups.edit', $group)
@@ -79,24 +113,47 @@ class GroupController extends Controller
 
     public function destroy(Group $group)
     {
-        if (strcasecmp($group->name, 'Finance') === 0) {
+        if ($group->isSystemGroup()) {
             return redirect()
                 ->route('admin.groups.index')
-                ->withErrors(['group' => 'The "Finance" group is a core system group and cannot be deleted.']);
+                ->withErrors([
+                    'group' => 'The "' . Group::ACCOUNTANT . '" group is a core system group and cannot be deleted.',
+                ]);
         }
 
         $activeTasksCount = $group->tasks()->count();
+
         if ($activeTasksCount > 0) {
             return redirect()
                 ->route('admin.groups.index')
-                ->withErrors(['group' => "Cannot delete \"{$group->name}\" because it still has {$activeTasksCount} active task(s)."]);
+                ->withErrors([
+                    'group' => "Cannot delete \"{$group->name}\" because it still has {$activeTasksCount} active task(s). Please delete those tasks first.",
+                ]);
         }
 
-        $group->delete();
+        DB::transaction(function () use ($group) {
+            $trashedTasks = $group->tasks()->onlyTrashed()->with('comments')->get();
+
+            foreach ($trashedTasks as $trashedTask) {
+                foreach ($trashedTask->comments as $comment) {
+                    if ($comment->attachment_path) {
+                        Storage::disk('local')->delete($comment->attachment_path);
+                        Storage::disk('public')->delete($comment->attachment_path);
+                    }
+                }
+
+                $trashedTask->comments()->delete();
+                $trashedTask->assignees()->detach();
+                $trashedTask->forceDelete();
+            }
+
+            $group->users()->detach();
+            $group->delete();
+        });
 
         return redirect()
             ->route('admin.groups.index')
-            ->with('success', 'Group deleted successfully.');
+            ->with('success', "Group \"{$group->name}\" deleted successfully.");
     }
 
     public function addMember(

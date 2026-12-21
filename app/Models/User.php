@@ -39,7 +39,7 @@ class User extends Authenticatable
 
     public function groups(): BelongsToMany
     {
-        return $this->belongsToMany(Group::class, 'group_user');
+        return $this->belongsToMany(Group::class, 'group_user')->withTimestamps();
     }
 
     public function tasks(): BelongsToMany
@@ -70,15 +70,23 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
-    public function isFinance(): bool
+    public function isAccountant(): bool
     {
         return $this->groups()
-            ->where('name', 'Finance')
+            ->where('name', Group::ACCOUNTANT)
             ->exists();
+    }
+
+    /**
+     * Alias kompatibilitas ke isAccountant().
+     */
+    public function isFinance(): bool
+    {
+        return $this->isAccountant();
     }
 
     public function canAccessBukuKas(): bool
     {
-        return $this->isAdmin() || $this->isFinance();
+        return $this->isAdmin() || $this->isAccountant();
     }
 }

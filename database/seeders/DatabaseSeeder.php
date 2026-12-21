@@ -13,88 +13,53 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed initial PT HASKON CITRA PERDANA data (Idempotent - safe to run multiple times).
+     * Seed data fondasi sistem PT HASKON CITRA PERDANA.
      */
     public function run(): void
     {
-        // Migrate legacy Indonesian default group names in-place if present
-        $legacyGroupRenames = [
-            'IT & Sistem' => 'IT & Systems',
-            'Operasional Lapangan' => 'Field Operations',
-            'Administrasi & Umum' => 'Admin & General',
-        ];
+        // 1. Migrasi otomatis jika masih ada group lama bernama 'Finance', atau buat 'Accountant' kosong
+        $legacyFinance = Group::where('name', 'Finance')->first();
+        $accountantExists = Group::where('name', Group::ACCOUNTANT)->exists();
 
-        foreach ($legacyGroupRenames as $oldName => $newName) {
-            if (Group::where('name', $oldName)->exists() && ! Group::where('name', $newName)->exists()) {
-                Group::where('name', $oldName)->update(['name' => $newName]);
-            }
-        }
-
-        // 1. Seed Core Company Groups ('Finance' must keep exact name for User::isFinance())
-        $groupsData = [
-            'Finance' => 'Finance, accounting, and company Cash Book management.',
-            'IT & Systems' => 'Technical support, network, hardware, and internal systems.',
-            'Field Operations' => 'Project teams, technicians, and site operations.',
-            'Admin & General' => 'Office administration and general operations.',
-        ];
-
-        $groups = [];
-        foreach ($groupsData as $name => $description) {
-            $groups[$name] = Group::updateOrCreate(
-                ['name' => $name],
-                ['description' => $description]
+        if ($legacyFinance && ! $accountantExists) {
+            $legacyFinance->update([
+                'name' => Group::ACCOUNTANT,
+                'description' => 'Cash flow recording and company Cash Book management.',
+            ]);
+        } else {
+            Group::firstOrCreate(
+                ['name' => Group::ACCOUNTANT],
+                ['description' => 'Cash flow recording and company Cash Book management.']
             );
         }
 
-        // 2. Seed Primary Administrator Account
-        $defaultPassword = Hash::make('password');
+        // 2. Seed Akun Admin Utama dari konfigurasi .env (tanpa hardcode kredensial di kode)
+        $adminEmail = trim((string) config('haskon.admin.email'));
+        $adminPassword = (string) config('haskon.admin.password');
+        $adminName = trim((string) config('haskon.admin.name')) ?: 'Admin HASKON';
 
-        $admin = User::firstOrNew(['email' => 'admin@haskon.co.id']);
-        if (! $admin->exists) {
-            $admin->name = 'Admin HASKON';
-            $admin->password = $defaultPassword;
+        if ($adminEmail === '') {
+            $this->command?->warn('ADMIN_EMAIL is not set in .env — skipping initial Admin account creation.');
+            return;
         }
+
+        $admin = User::firstOrNew(['email' => strtolower($adminEmail)]);
+
+        if (! $admin->exists) {
+            if ($adminPassword === '') {
+                $this->command?->warn('ADMIN_PASSWORD is not set in .env — cannot create a new Admin account.');
+                return;
+            }
+
+            $admin->name = $adminName;
+            $admin->password = Hash::make($adminPassword);
+        } elseif ($adminPassword !== '') {
+            $admin->name = $adminName;
+        }
+
         $admin->forceFill([
             'role' => 'admin',
             'email_verified_at' => $admin->email_verified_at ?? now(),
         ])->save();
-
-        // 3. Seed Default Department Staff Accounts
-        $staffAccounts = [
-            [
-                'name' => 'Finance Staff',
-                'legacy_name' => 'Staf Finance',
-                'email' => 'finance@haskon.co.id',
-                'group' => 'Finance',
-            ],
-            [
-                'name' => 'IT Staff',
-                'legacy_name' => 'Staf IT',
-                'email' => 'it@haskon.co.id',
-                'group' => 'IT & Systems',
-            ],
-            [
-                'name' => 'Field Staff',
-                'legacy_name' => 'Staf Lapangan',
-                'email' => 'lapangan@haskon.co.id',
-                'group' => 'Field Operations',
-            ],
-        ];
-
-        foreach ($staffAccounts as $account) {
-            $staff = User::firstOrNew(['email' => $account['email']]);
-            if (! $staff->exists) {
-                $staff->name = $account['name'];
-                $staff->password = $defaultPassword;
-            } elseif ($staff->name === $account['legacy_name']) {
-                $staff->name = $account['name'];
-            }
-            $staff->forceFill([
-                'role' => 'user',
-                'email_verified_at' => $staff->email_verified_at ?? now(),
-            ])->save();
-
-            $groups[$account['group']]->users()->syncWithoutDetaching([$staff->id]);
-        }
     }
 }
