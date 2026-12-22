@@ -89,9 +89,9 @@ class DailyReportController extends Controller
         $endOfMonth = now()->endOfMonth();
 
         if ($isAdmin) {
-            $employeeBase = User::where('role', '!=', 'admin');
+            $employeeBase = User::where('is_active', true)->where('role', '!=', 'admin');
             if ((clone $employeeBase)->count() === 0) {
-                $employeeBase = User::query();
+                $employeeBase = User::where('is_active', true);
             }
 
             $submittedTodayUserIds = DailyReport::whereDate('report_date', today())
@@ -113,7 +113,7 @@ class DailyReportController extends Controller
             ];
 
             $groups = Group::orderBy('name')->get(['id', 'name']);
-            $users = User::orderBy('name')->get(['id', 'name']);
+            $users = User::orderByDesc('is_active')->orderBy('name')->get(['id', 'name']);
         } else {
             $summary = [
                 'is_admin' => false,

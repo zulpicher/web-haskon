@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\DailyReport;
+use App\Models\Group;
 use App\Models\Task;
 use App\Models\Transaction;
 use App\Models\User;
@@ -25,7 +26,7 @@ class HomeController extends Controller
         $startOfMonth = Carbon::now()->startOfMonth();
         $endOfMonth = Carbon::now()->endOfMonth();
 
-        // 1. Ringkasan Buku Kas (Hanya dihitung jika user punya akses Finance / Admin)
+        // 1. Cash Book Summary (Only computed for Accountant & Admin)
         $bukuKasSummary = null;
 
         if ($user->canAccessBukuKas()) {
@@ -40,7 +41,7 @@ class HomeController extends Controller
             ];
         }
 
-        // 2. Ringkasan Task Management
+        // 2. Task Management Summary
         $taskBaseQuery = Task::query();
 
         if (! $user->isAdmin()) {
@@ -59,11 +60,11 @@ class HomeController extends Controller
                 ->count(),
         ];
 
-        // 3. Ringkasan Daily Report
+        // 3. Daily Report Summary
         if ($user->isAdmin()) {
-            $employeeCount = User::where('role', '!=', 'admin')->count();
+            $employeeCount = User::where('is_active', true)->where('role', '!=', 'admin')->count();
             if ($employeeCount === 0) {
-                $employeeCount = User::count();
+                $employeeCount = User::where('is_active', true)->count();
             }
 
             $dailyReportSummary = [
@@ -89,6 +90,21 @@ class HomeController extends Controller
             ];
         }
 
-        return view('home', compact('bukuKasSummary', 'taskSummary', 'dailyReportSummary'));
+        // 4. Admin Panel Summary (Only computed for Admin)
+        $adminSummary = null;
+
+        if ($user->isAdmin()) {
+            $adminSummary = [
+                'active_users' => User::where('is_active', true)->count(),
+                'total_users' => User::count(),
+                'wa_linked' => User::where('is_active', true)
+                    ->whereNotNull('phone')
+                    ->where('phone', '!=', '')
+                    ->count(),
+                'total_groups' => Group::count(),
+            ];
+        }
+
+        return view('home', compact('bukuKasSummary', 'taskSummary', 'dailyReportSummary', 'adminSummary'));
     }
 }

@@ -3,10 +3,10 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
                 <h2 class="text-2xl font-bold tracking-tight text-slate-900">
-                    Manage Groups
+                    Group Management
                 </h2>
                 <p class="mt-0.5 text-sm font-medium text-slate-500">
-                    Manage departments, work teams, and member assignments.
+                    Manage departments, work teams, and Cash Book Accountant access.
                 </p>
             </div>
 
@@ -25,7 +25,8 @@
     <div class="py-4">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
 
-            {{-- Flash message --}}
+            @include('admin.partials.subnav')
+
             @if (session('success'))
                 <div class="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 shadow-2xs">
                     <svg class="w-5 h-5 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -35,7 +36,6 @@
                 </div>
             @endif
 
-            {{-- Error --}}
             @if ($errors->any())
                 <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 shadow-2xs">
                     <ul class="list-disc space-y-1 pl-5">
@@ -46,7 +46,6 @@
                 </div>
             @endif
 
-            {{-- Group Table Card --}}
             <div class="haskon-card overflow-hidden">
                 <div class="border-b border-slate-200/80 bg-white px-6 py-4 flex items-center justify-between gap-4">
                     <div class="flex items-center gap-3">
@@ -71,21 +70,11 @@
                         <table class="min-w-full divide-y divide-slate-200/80">
                             <thead class="bg-slate-50/90">
                                 <tr>
-                                    <th class="px-6 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                        Group
-                                    </th>
-                                    <th class="px-6 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                        Description
-                                    </th>
-                                    <th class="px-6 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                        Members
-                                    </th>
-                                    <th class="px-6 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                        Tasks
-                                    </th>
-                                    <th class="px-6 py-3.5 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                        Actions
-                                    </th>
+                                    <th class="px-6 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">Group</th>
+                                    <th class="px-6 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">Description</th>
+                                    <th class="px-6 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500">Members</th>
+                                    <th class="px-6 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500">Tasks</th>
+                                    <th class="px-6 py-3.5 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500">Actions</th>
                                 </tr>
                             </thead>
 
@@ -184,21 +173,8 @@
                     @endif
                 @else
                     <div class="px-6 py-16 text-center">
-                        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 border border-blue-100 text-xl font-bold text-blue-600">
-                            G
-                        </div>
-                        <h3 class="mt-4 text-base font-bold text-slate-900">
-                            No groups yet
-                        </h3>
-                        <p class="mx-auto mt-1 max-w-md text-xs text-slate-500">
-                            Create your first group to organize team members and tasks.
-                        </p>
-                        <a
-                            href="{{ route('admin.groups.create') }}"
-                            class="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs shadow-blue-600/20 transition hover:bg-blue-700"
-                        >
-                            + New Group
-                        </a>
+                        <h3 class="text-base font-bold text-slate-900">No groups yet</h3>
+                        <p class="mx-auto mt-1 max-w-md text-xs text-slate-500">Create your first group to organize team members and tasks.</p>
                     </div>
                 @endif
             </div>

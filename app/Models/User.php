@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -11,24 +10,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'phone', 'role', 'is_active', 'password', 'email_verified_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
     }
 
@@ -44,10 +40,7 @@ class User extends Authenticatable
 
     public function tasks(): BelongsToMany
     {
-        return $this->belongsToMany(
-            Task::class,
-            'task_user'
-        )->withTimestamps();
+        return $this->belongsToMany(Task::class, 'task_user')->withTimestamps();
     }
 
     public function createdTasks(): HasMany
@@ -65,6 +58,11 @@ class User extends Authenticatable
         return $this->hasMany(DailyReport::class);
     }
 
+    public function reviewedDailyReports(): HasMany
+    {
+        return $this->hasMany(DailyReport::class, 'reviewed_by');
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
@@ -77,9 +75,6 @@ class User extends Authenticatable
             ->exists();
     }
 
-    /**
-     * Alias kompatibilitas ke isAccountant().
-     */
     public function isFinance(): bool
     {
         return $this->isAccountant();
@@ -88,5 +83,63 @@ class User extends Authenticatable
     public function canAccessBukuKas(): bool
     {
         return $this->isAdmin() || $this->isAccountant();
+    }
+
+    /**
+     * Normalisasi input nomor HP/WA ke standar internasional tanpa '+' (contoh: 6281234567890).
+     */
+    public static function normalizePhone(?string $phone): ?string
+    {
+        if ($phone === null) {
+            return null;
+        }
+
+        $digits = preg_replace('/\D+/', '', trim($phone));
+
+        if ($digits === '' || $digits === null) {
+            return null;
+        }
+
+        if (str_starts_with($digits, '00')) {
+            $digits = substr($digits, 2);
+        }
+
+        if (str_starts_with($digits, '0')) {
+            $digits = '62' . substr($digits, 1);
+        } elseif (str_starts_with($digits, '8')) {
+            $digits = '62' . $digits;
+        }
+
+        return $digits;
+    }
+
+    public function formattedPhone(): ?string
+    {
+        return filled($this->phone) ? '+' . ltrim($this->phone, '+') : null;
+    }
+
+    /**
+     * Target nomor untuk custom WhatsApp Notification Channel (Baileys).
+     */
+    public function routeNotificationForWhatsapp(): ?string
+    {
+        if (! $this->is_active || blank($this->phone)) {
+            return null;
+        }
+
+        return $this->phone;
+    }
+
+    /**
+     * Cek apakah user sudah memiliki riwayat data operasional kantor.
+     */
+    public function hasOperationalHistory(): bool
+    {
+        return $this->transactions()->withTrashed()->exists()
+            || $this->createdTasks()->withTrashed()->exists()
+            || DB::table('task_user')->where('user_id', $this->id)->exists()
+            || $this->taskComments()->exists()
+            || $this->dailyReports()->exists()
+            || $this->reviewedDailyReports()->exists();
     }
 }

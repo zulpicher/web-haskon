@@ -24,7 +24,7 @@
                     </a>
                 </div>
 
-                {{-- Navigation Links (Google Workspace Soft Pill Style) --}}
+                {{-- Navigation Links --}}
                 <div class="hidden sm:flex sm:items-center sm:ms-9 sm:gap-1.5">
                     <a
                         href="{{ route('dashboard') }}"
@@ -40,14 +40,6 @@
                         >
                             Cash Book
                         </a>
-                    @else
-                        <span
-                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-medium text-slate-400 cursor-not-allowed bg-slate-50 border border-slate-100"
-                            title="Restricted to Accountant & Admin"
-                        >
-                            Cash Book
-                            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                        </span>
                     @endif
 
                     <a
@@ -66,22 +58,22 @@
 
                     @if ($navUser->isAdmin())
                         <a
-                            href="{{ route('admin.groups.index') }}"
-                            class="inline-flex items-center px-3.5 py-2 rounded-full text-sm transition duration-150 {{ request()->routeIs('admin.groups.*') ? 'bg-gradient-to-r from-blue-50 to-indigo-50/80 text-blue-700 font-semibold ring-1 ring-inset ring-blue-200/80 shadow-2xs' : 'font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/80' }}"
+                            href="{{ route('admin.dashboard') }}"
+                            class="inline-flex items-center px-3.5 py-2 rounded-full text-sm transition duration-150 {{ request()->routeIs('admin.*') ? 'bg-gradient-to-r from-blue-50 to-indigo-50/80 text-blue-700 font-semibold ring-1 ring-inset ring-blue-200/80 shadow-2xs' : 'font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/80' }}"
                         >
-                            Manage Groups
+                            Admin Panel
                         </a>
                     @endif
                 </div>
             </div>
 
-            {{-- RIGHT SIDE (DESKTOP: BELL + PROFILE) --}}
+            {{-- RIGHT SIDE (DESKTOP: BELL + ACCOUNT DROPDOWN) --}}
             <div class="hidden sm:flex sm:items-center sm:ms-6 sm:gap-2.5">
                 <div class="relative" @click.outside="notifOpen = false">
                     <button
                         type="button"
                         @click="notifOpen = !notifOpen"
-                        class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-white hover:bg-slate-100 text-slate-600 hover:text-blue-600 border border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-blue-500/25 transition"
+                        class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-white hover:bg-slate-100 text-slate-600 hover:text-blue-600 border border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-blue-500/25 transition cursor-pointer"
                         title="Notifications"
                     >
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -168,7 +160,7 @@
                     </div>
                 </div>
 
-                <x-dropdown align="right" width="48" content-classes="py-1.5 bg-white border border-slate-200/90 rounded-xl shadow-xl shadow-slate-900/10">
+                <x-dropdown align="right" width="w-60" content-classes="py-1.5 bg-white border border-slate-200/90 rounded-xl shadow-xl shadow-slate-900/10">
                     <x-slot name="trigger">
                         <button class="inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-full text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-blue-500/25 transition duration-150 cursor-pointer">
                             <span class="inline-flex items-center justify-center w-7 h-7 rounded-full haskon-avatar-blue text-xs font-bold shadow-2xs">
@@ -182,17 +174,17 @@
                     </x-slot>
 
                     <x-slot name="content">
-                        @if ($navUser->isAdmin())
-                            <x-dropdown-link :href="route('admin.groups.index')" class="text-blue-700 hover:bg-blue-50 font-semibold">
-                                Manage Groups
-                            </x-dropdown-link>
-                        @endif
-                        <x-dropdown-link :href="route('profile.edit')" class="text-slate-700 hover:bg-slate-50 hover:text-slate-900">
-                            Profile
-                        </x-dropdown-link>
-                        <form method="POST" action="{{ route('logout') }}">
+                        <div class="px-4 py-2.5 border-b border-slate-100">
+                            <p class="text-xs font-bold text-slate-900 truncate">{{ $navUser->name }}</p>
+                            <p class="text-[11px] text-slate-500 truncate mt-0.5">{{ $navUser->email }}</p>
+                            <span class="mt-2 inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider {{ $navUser->isAdmin() ? 'bg-blue-50 text-blue-700 border border-blue-200/80' : 'bg-slate-100 text-slate-600 border border-slate-200' }}">
+                                {{ $navUser->isAdmin() ? 'Administrator' : 'Employee' }}
+                            </span>
+                        </div>
+
+                        <form method="POST" action="{{ route('logout') }}" class="pt-1">
                             @csrf
-                            <x-dropdown-link :href="route('logout')" class="text-rose-600 hover:bg-rose-50 hover:text-rose-700 font-medium" onclick="event.preventDefault(); this.closest('form').submit();">
+                            <x-dropdown-link :href="route('logout')" class="text-rose-600 hover:bg-rose-50 hover:text-rose-700 font-semibold" onclick="event.preventDefault(); this.closest('form').submit();">
                                 Log Out
                             </x-dropdown-link>
                         </form>
@@ -296,11 +288,6 @@
                 <a href="{{ route('buku-kas.dashboard') }}" class="block px-4 py-2.5 rounded-xl text-sm font-semibold transition {{ request()->routeIs('buku-kas.*') ? 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">
                     Cash Book
                 </a>
-            @else
-                <span class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-400 bg-slate-50 cursor-not-allowed">
-                    Cash Book
-                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                </span>
             @endif
 
             <a href="{{ route('tasks.index') }}" class="block px-4 py-2.5 rounded-xl text-sm font-semibold transition {{ request()->routeIs('tasks.*') ? 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">
@@ -312,8 +299,8 @@
             </a>
 
             @if ($navUser->isAdmin())
-                <a href="{{ route('admin.groups.index') }}" class="block px-4 py-2.5 rounded-xl text-sm font-semibold transition {{ request()->routeIs('admin.groups.*') ? 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">
-                    Manage Groups
+                <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2.5 rounded-xl text-sm font-semibold transition {{ request()->routeIs('admin.*') ? 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">
+                    Admin Panel
                 </a>
             @endif
         </div>
@@ -324,17 +311,16 @@
                     <span class="inline-flex items-center justify-center w-10 h-10 rounded-full haskon-avatar-blue text-sm font-bold shadow-xs">
                         {{ strtoupper(substr($navUser->name, 0, 1)) }}
                     </span>
-                    <div>
-                        <div class="font-bold text-sm text-slate-900">{{ $navUser->name }}</div>
-                        <div class="text-xs text-slate-500">{{ $navUser->email }}</div>
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm text-slate-900 truncate">{{ $navUser->name }}</div>
+                        <div class="text-xs text-slate-500 truncate">{{ $navUser->email }}</div>
                     </div>
                 </div>
             </div>
-            <div class="mt-3 px-4 space-y-1">
-                <a href="{{ route('profile.edit') }}" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-white hover:text-blue-700 transition">Profile</a>
+            <div class="mt-3 px-4">
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50 transition">
+                    <button type="submit" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer">
                         Log Out
                     </button>
                 </form>

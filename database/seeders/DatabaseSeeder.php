@@ -12,12 +12,8 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed data fondasi sistem PT HASKON CITRA PERDANA.
-     */
     public function run(): void
     {
-        // 1. Migrasi otomatis jika masih ada group lama bernama 'Finance', atau buat 'Accountant' kosong
         $legacyFinance = Group::where('name', 'Finance')->first();
         $accountantExists = Group::where('name', Group::ACCOUNTANT)->exists();
 
@@ -33,7 +29,6 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // 2. Seed Akun Admin Utama dari konfigurasi .env (tanpa hardcode kredensial di kode)
         $adminEmail = trim((string) config('haskon.admin.email'));
         $adminPassword = (string) config('haskon.admin.password');
         $adminName = trim((string) config('haskon.admin.name')) ?: 'Admin HASKON';
@@ -59,6 +54,7 @@ class DatabaseSeeder extends Seeder
 
         $admin->forceFill([
             'role' => 'admin',
+            'is_active' => true,
             'email_verified_at' => $admin->email_verified_at ?? now(),
         ])->save();
     }

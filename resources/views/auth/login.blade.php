@@ -4,13 +4,11 @@
         <p class="text-xs text-slate-500 mt-1">Sign in to PT HASKON CITRA PERDANA internal operations portal.</p>
     </div>
 
-    <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
     <form method="POST" action="{{ route('login') }}" class="space-y-4">
         @csrf
 
-        <!-- Email Address -->
         <div>
             <x-input-label for="email" value="Email" />
             <x-text-input id="email"
@@ -25,17 +23,8 @@
             <x-input-error :messages="$errors->get('email')" class="mt-1.5" />
         </div>
 
-        <!-- Password -->
         <div>
-            <div class="flex items-center justify-between">
-                <x-input-label for="password" value="Password" />
-                @if (Route::has('password.request'))
-                    <a class="text-xs font-semibold text-blue-600 hover:text-blue-700 transition" href="{{ route('password.request') }}">
-                        Forgot password?
-                    </a>
-                @endif
-            </div>
-
+            <x-input-label for="password" value="Password" />
             <x-text-input id="password"
                 class="block w-full"
                 type="password"
@@ -43,11 +32,9 @@
                 placeholder="••••••••"
                 required
                 autocomplete="current-password" />
-
             <x-input-error :messages="$errors->get('password')" class="mt-1.5" />
         </div>
 
-        <!-- Remember Me -->
         <div class="flex items-center justify-between pt-1">
             <label for="remember_me" class="inline-flex items-center cursor-pointer">
                 <input id="remember_me" type="checkbox"
@@ -63,15 +50,10 @@
             </x-primary-button>
         </div>
 
-        @if (Route::has('register'))
-            <div class="pt-4 border-t border-slate-100 text-center">
-                <p class="text-xs text-slate-500">
-                    Don't have an account?
-                    <a href="{{ route('register') }}" class="font-bold text-blue-600 hover:text-blue-700 transition">
-                        Create an account
-                    </a>
-                </p>
-            </div>
-        @endif
+        <div class="pt-4 border-t border-slate-100 text-center">
+            <p class="text-[11px] text-slate-400">
+                Employee accounts and password resets are managed centrally by the administrator.
+            </p>
+        </div>
     </form>
 </x-guest-layout>

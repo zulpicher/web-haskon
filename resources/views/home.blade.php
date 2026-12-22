@@ -1,3 +1,13 @@
+@php
+    $currentUser = Auth::user();
+    $canBukuKas = $currentUser->canAccessBukuKas();
+    $isAdmin = $currentUser->isAdmin();
+    $visibleModulesCount = 2 + ($canBukuKas ? 1 : 0) + ($isAdmin ? 1 : 0);
+    $gridColsClass = $visibleModulesCount === 3
+        ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3'
+        : 'grid-cols-1 md:grid-cols-2';
+@endphp
+
 <x-app-layout>
 
     <x-slot name="header">
@@ -7,16 +17,11 @@
                     Dashboard
                 </h1>
                 <p class="mt-0.5 text-sm font-medium text-slate-500">
-                    Welcome back, <span class="text-blue-700 font-semibold">{{ Auth::user()->name }}</span>
+                    Welcome back, <span class="text-blue-700 font-semibold">{{ $currentUser->name }}</span>
                 </p>
             </div>
 
             <div class="flex items-center gap-2">
-                @if (Auth::user()->isAdmin())
-                    <a href="{{ route('admin.groups.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/90 hover:bg-blue-100 transition">
-                        Manage Groups
-                    </a>
-                @endif
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/90 shadow-2xs">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     System Online
@@ -27,12 +32,12 @@
 
     <div class="py-4">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div class="grid {{ $gridColsClass }} gap-6">
 
                 {{-- ================================================= --}}
-                {{-- 1. CASH BOOK --}}
+                {{-- 1. CASH BOOK (Accountant & Admin Only) --}}
                 {{-- ================================================= --}}
-                @if (Auth::user()->canAccessBukuKas())
+                @if ($canBukuKas)
                     <a href="{{ route('buku-kas.dashboard') }}" class="group flex flex-col justify-between haskon-card border border-slate-200/90 hover:border-blue-300 transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-blue-900/5 bg-white overflow-hidden relative">
                         <div>
                             <div class="h-1 bg-gradient-to-r from-blue-600 via-indigo-500 to-sky-500 w-full"></div>
@@ -54,7 +59,7 @@
                             </div>
                         </div>
 
-                        @if(isset($bukuKasSummary))
+                        @if (isset($bukuKasSummary))
                             <div class="p-6 pt-5">
                                 <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-200/70 group-hover:bg-blue-50/30 group-hover:border-blue-100 transition">
                                     <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Current Balance</p>
@@ -75,33 +80,6 @@
                             </div>
                         @endif
                     </a>
-                @else
-                    <div class="flex flex-col justify-between haskon-card border border-slate-200 bg-slate-50/80 overflow-hidden relative opacity-85 cursor-not-allowed">
-                        <div>
-                            <div class="h-1 bg-slate-200 w-full"></div>
-                            <div class="p-6 pb-0">
-                                <div class="flex items-start gap-4">
-                                    <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-slate-200/70 text-slate-400 flex items-center justify-center border border-slate-300/80">
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
-                                    </div>
-                                    <div>
-                                        <h3 class="text-lg font-bold text-slate-500">Cash Book</h3>
-                                        <p class="mt-0.5 text-sm text-slate-400">Track cash in, cash out, and company cash reports.</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="p-6 pt-5">
-                            <div class="pt-5 border-t border-slate-200 flex items-center justify-between">
-                                <span class="text-xs font-medium text-slate-400">Restricted access</span>
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-200">
-                                    <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                                    Finance Only
-                                </span>
-                            </div>
-                        </div>
-                    </div>
                 @endif
 
                 {{-- ================================================= --}}
@@ -237,6 +215,57 @@
                         </div>
                     </div>
                 </a>
+
+                {{-- ================================================= --}}
+                {{-- 4. ADMIN PANEL (Admin Only) --}}
+                {{-- ================================================= --}}
+                @if ($isAdmin && isset($adminSummary))
+                    <a href="{{ route('admin.dashboard') }}" class="group flex flex-col justify-between haskon-card border border-slate-200/90 hover:border-blue-300 transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-blue-900/5 bg-white overflow-hidden relative">
+                        <div>
+                            <div class="h-1 bg-gradient-to-r from-blue-600 via-indigo-500 to-sky-500 w-full"></div>
+                            <div class="p-6 pb-0">
+                                <div class="flex items-start justify-between gap-4">
+                                    <div class="flex items-start gap-4">
+                                        <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 text-blue-600 border border-blue-100 flex items-center justify-center shadow-2xs group-hover:from-blue-600 group-hover:to-indigo-600 group-hover:text-white group-hover:border-transparent transition duration-200">
+                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                        </div>
+                                        <div>
+                                            <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-700 transition">Admin Panel</h3>
+                                            <p class="mt-0.5 text-sm text-slate-500">Centralized user accounts, company groups, and WhatsApp gateway.</p>
+                                        </div>
+                                    </div>
+                                    <div class="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200/70 flex items-center justify-center text-slate-400 group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white transition flex-shrink-0">
+                                        <svg class="w-4 h-4 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-6 pt-5">
+                            <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-200/70 group-hover:bg-blue-50/30 group-hover:border-blue-100 transition">
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Accounts</p>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700">
+                                        {{ $adminSummary['total_groups'] }} {{ \Illuminate\Support\Str::plural('group', $adminSummary['total_groups']) }}
+                                    </span>
+                                </div>
+
+                                <p class="mt-1 text-2xl font-black text-slate-900">
+                                    {{ $adminSummary['active_users'] }}
+                                    <span class="text-sm font-semibold text-slate-500">/ {{ $adminSummary['total_users'] }} {{ \Illuminate\Support\Str::plural('user', $adminSummary['total_users']) }}</span>
+                                </p>
+
+                                <div class="mt-3 pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
+                                    <span class="font-medium text-emerald-700 flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                        WA Linked: <strong>{{ $adminSummary['wa_linked'] }}</strong>
+                                    </span>
+                                    <span class="font-semibold text-blue-600 group-hover:text-blue-700">Open Console &rarr;</span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                @endif
 
             </div>
         </div>
