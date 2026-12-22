@@ -9,6 +9,10 @@
    ========================================================= */
 
 @layer base {
+    [x-cloak] {
+        display: none !important;
+    }
+
     html {
         background-color: #f8fafd;
     }
@@ -64,6 +68,12 @@
         border: 1px solid rgba(255, 255, 255, 0.14);
         border-radius: 0.875rem;
         box-shadow: 0 10px 24px -6px rgba(37, 99, 235, 0.28), 0 4px 10px -4px rgba(29, 78, 216, 0.18);
+    }
+
+    /* Left Sidebar Desktop — Senada dengan .haskon-card-hero */
+    .haskon-sidebar-gradient {
+        background: linear-gradient(165deg, #1d4ed8 0%, #2563eb 52%, #4f46e5 100%);
+        box-shadow: 4px 0 24px -6px rgba(29, 78, 216, 0.25);
     }
 
     /* Permukaan highlight lembut ala Google Workspace / Gemini */
@@ -139,5 +149,11 @@
 
     .text-haskon-expense {
         color: #e11d48;
+    }
+}
+
+@media (min-width: 1024px) {
+    .space-y-6 > .haskon-admin-subnav + * {
+        margin-top: 0 !important;
     }
 }
