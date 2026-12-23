@@ -26,3 +26,5 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 .claude
+wa-service/node_modules
+wa-service/auth_info

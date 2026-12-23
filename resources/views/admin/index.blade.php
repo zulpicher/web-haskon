@@ -93,16 +93,33 @@
 
                 <a href="{{ route('admin.whatsapp.index') }}" class="group haskon-card p-6 bg-white hover:border-blue-300 hover:-translate-y-0.5 transition flex flex-col justify-between">
                     <div>
-                        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                            </div>
+
+                            @if ($stats['wa_connected'])
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    Connected
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/80">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                    Scan QR Needed
+                                </span>
+                            @endif
                         </div>
+
                         <h3 class="mt-4 text-base font-bold text-slate-900 group-hover:text-blue-700 transition">WhatsApp Gateway</h3>
                         <p class="mt-1 text-xs text-slate-500 leading-relaxed">
                             Scan bot QR code, monitor NodeJS Baileys connection status, and test cross-module notifications.
                         </p>
                     </div>
                     <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-blue-600">
-                        <span>{{ $stats['wa_linked_users'] }}/{{ $stats['active_users'] }} numbers ready</span>
+                        <span>
+                            {{ $stats['wa_connected'] && $stats['wa_bot_phone'] ? 'Bot +' . $stats['wa_bot_phone'] : 'Open QR Scanner' }}
+                        </span>
                         <span>&rarr;</span>
                     </div>
                 </a>

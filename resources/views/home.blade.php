@@ -40,7 +40,6 @@
                 @if ($canBukuKas)
                     <a href="{{ route('buku-kas.dashboard') }}" class="group flex flex-col justify-between haskon-card border border-slate-200/90 hover:border-blue-300 transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-blue-900/5 bg-white overflow-hidden relative">
                         <div>
-                            <div class="h-1 bg-gradient-to-r from-blue-600 via-indigo-500 to-sky-500 w-full"></div>
                             <div class="p-6 pb-0">
                                 <div class="flex items-start justify-between gap-4">
                                     <div class="flex items-start gap-4">
@@ -87,7 +86,6 @@
                 {{-- ================================================= --}}
                 <a href="{{ route('tasks.index') }}" class="group flex flex-col justify-between haskon-card border border-slate-200/90 hover:border-blue-300 transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-blue-900/5 bg-white overflow-hidden relative">
                     <div>
-                        <div class="h-1 bg-gradient-to-r from-blue-600 via-indigo-500 to-sky-500 w-full"></div>
                         <div class="p-6 pb-0">
                             <div class="flex items-start justify-between gap-4">
                                 <div class="flex items-start gap-4">
@@ -142,7 +140,6 @@
                 {{-- ================================================= --}}
                 <a href="{{ route('daily-reports.index') }}" class="group flex flex-col justify-between haskon-card border border-slate-200/90 hover:border-blue-300 transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-blue-900/5 bg-white overflow-hidden relative">
                     <div>
-                        <div class="h-1 bg-gradient-to-r from-blue-600 via-indigo-500 to-sky-500 w-full"></div>
                         <div class="p-6 pb-0">
                             <div class="flex items-start justify-between gap-4">
                                 <div class="flex items-start gap-4">
@@ -222,7 +219,6 @@
                 @if ($isAdmin && isset($adminSummary))
                     <a href="{{ route('admin.dashboard') }}" class="group flex flex-col justify-between haskon-card border border-slate-200/90 hover:border-blue-300 transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-blue-900/5 bg-white overflow-hidden relative">
                         <div>
-                            <div class="h-1 bg-gradient-to-r from-blue-600 via-indigo-500 to-sky-500 w-full"></div>
                             <div class="p-6 pb-0">
                                 <div class="flex items-start justify-between gap-4">
                                     <div class="flex items-start gap-4">

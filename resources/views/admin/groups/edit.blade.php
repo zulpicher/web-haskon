@@ -59,7 +59,6 @@
                 @endif
 
                 <div class="haskon-card overflow-hidden">
-                    <div class="h-1 w-full bg-gradient-to-r from-blue-600 via-indigo-500 to-sky-500"></div>
 
                     <div class="p-6 sm:p-8">
                         <div class="mb-6">

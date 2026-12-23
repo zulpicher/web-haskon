@@ -4,6 +4,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    image: haskon-php:local
     container_name: haskon_app
     restart: unless-stopped
     working_dir: /var/www
@@ -12,6 +13,43 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    networks:
+      - haskon
+
+  queue:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: haskon-php:local
+    user: "www-data"
+    container_name: haskon_queue
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+    command: php artisan queue:work --sleep=1 --tries=2 --backoff=5 --timeout=60
+    depends_on:
+      app:
+        condition: service_started
+      db:
+        condition: service_healthy
+      wa:
+        condition: service_started
+    networks:
+      - haskon
+
+  wa:
+    build:
+      context: ./wa-service
+      dockerfile: Dockerfile
+    container_name: haskon_wa
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      WA_API_KEY: ${WA_SERVICE_KEY:-haskon-wa-internal-secret}
+      TZ: Asia/Jakarta
+    volumes:
+      - haskon_wa_auth:/app/auth_info
     networks:
       - haskon
 
@@ -76,3 +114,4 @@ networks:
 volumes:
   haskon_db_data:
   haskon_node_modules:
+  haskon_wa_auth:

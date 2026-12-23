@@ -299,3 +299,30 @@
  │ • Cash Book Alert  │──┘                                                    │
  └────────────────────┘                                                       ▼
                                                                     Server WhatsApp -> HP Staf
+
+
+
+
+
+[Admin/User klik "Create Task"]
+       │
+       ▼
+TaskController memanggil: $assignee->notify(new TaskActivityNotification(...))
+       │
+       ├──► 1. Jalur 'database' (Sinkron / Detik itu juga)
+       │       └─► Masuk tabel `notifications` -> Angka lonceng web bertambah.
+       │           Respon HTTP selesai di sini! User langsung kembali ke halaman Task (< 200ms).
+       │
+       └──► 2. Jalur 'WhatsAppChannel' (Asinkron / Background)
+               ├─► Cek: Apakah user aktif & punya `phone`? Apakah sakelar WA aktif?
+               ├─► Masuk sebagai antrean ke tabel `jobs` di MySQL.
+               ▼
+       [Container `haskon_queue` mendeteksi tugas baru di tabel `jobs`]
+               ├─► Menjalankan `SendWhatsAppMessageJob`
+               ├─► Kirim HTTP POST ke `http://wa:3000/send` (+ Header X-API-Key)
+               ▼
+       [Container `haskon_wa` (Node.js Baileys)]
+               ├─► Masuk `enqueueSend()` (antrean jeda acak 2.5 - 4.5 detik jika ramai)
+               ├─► Cek validitas nomor (`onWhatsApp`) -> Enkripsi & kirim ke server WA
+               ▼
+       [Hasil dicatat ke tabel `whatsapp_logs` (Sent / Failed) & WA berbunyi di HP Staf]

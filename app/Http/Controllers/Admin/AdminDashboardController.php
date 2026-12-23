@@ -4,12 +4,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Group;
+use App\Models\SystemSetting;
 use App\Models\User;
+use App\Services\WhatsAppService;
 
 class AdminDashboardController extends Controller
 {
-    public function index()
+    public function index(WhatsAppService $whatsApp)
     {
+        $waStatus = $whatsApp->getStatus(2);
+
         $stats = [
             'total_users' => User::count(),
             'active_users' => User::where('is_active', true)->count(),
@@ -26,6 +30,9 @@ class AdminDashboardController extends Controller
             'accountant_members' => User::where('is_active', true)
                 ->whereHas('groups', fn ($q) => $q->where('name', Group::ACCOUNTANT))
                 ->count(),
+            'wa_connected' => (bool) ($waStatus['connected'] ?? false),
+            'wa_bot_phone' => $waStatus['user']['phone'] ?? null,
+            'wa_enabled' => SystemSetting::getBool('whatsapp_enabled', true),
         ];
 
         $recentUsers = User::with('groups:id,name')
@@ -34,22 +41,5 @@ class AdminDashboardController extends Controller
             ->get();
 
         return view('admin.index', compact('stats', 'recentUsers'));
-    }
-
-    public function whatsappPlaceholder()
-    {
-        $waStats = [
-            'active_users' => User::where('is_active', true)->count(),
-            'linked_users' => User::where('is_active', true)
-                ->whereNotNull('phone')
-                ->where('phone', '!=', '')
-                ->count(),
-            'missing_users' => User::where('is_active', true)
-                ->where(fn ($q) => $q->whereNull('phone')->orWhere('phone', ''))
-                ->orderBy('name')
-                ->get(['id', 'name', 'email']),
-        ];
-
-        return view('admin.whatsapp.index', compact('waStats'));
     }
 }

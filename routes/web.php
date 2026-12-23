@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\GroupController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\WhatsAppGatewayController;
 use App\Http\Controllers\BukuKasController;
 use App\Http\Controllers\DailyReportController;
 use App\Http\Controllers\HomeController;
@@ -40,8 +41,15 @@ Route::middleware(['auth', 'admin'])
         Route::delete('groups/{group}/members/{user}', [GroupController::class, 'removeMember'])
             ->name('groups.members.remove');
 
-        Route::get('whatsapp', [AdminDashboardController::class, 'whatsappPlaceholder'])
-            ->name('whatsapp.index');
+        Route::prefix('whatsapp')->name('whatsapp.')->group(function () {
+            Route::get('/', [WhatsAppGatewayController::class, 'index'])->name('index');
+            Route::get('/status', [WhatsAppGatewayController::class, 'status'])->name('status');
+            Route::post('/settings', [WhatsAppGatewayController::class, 'updateSettings'])->name('settings.update');
+            Route::post('/test', [WhatsAppGatewayController::class, 'sendTest'])->name('test');
+            Route::post('/reconnect', [WhatsAppGatewayController::class, 'reconnect'])->name('reconnect');
+            Route::post('/logout', [WhatsAppGatewayController::class, 'logout'])->name('logout');
+            Route::delete('/logs', [WhatsAppGatewayController::class, 'clearLogs'])->name('logs.clear');
+        });
     });
 
 Route::middleware(['auth', 'verified'])->group(function () {
