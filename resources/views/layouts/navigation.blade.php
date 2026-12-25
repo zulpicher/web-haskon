@@ -2,6 +2,7 @@
     $navUser ??= Auth::user();
     $unreadNotificationCount ??= $navUser->unreadNotifications()->count();
     $latestNotifications ??= $navUser->notifications()->latest()->take(8)->get();
+    $navAvatarLabel = $navUser->initials ?: strtoupper(substr($navUser->name, 0, 1));
 
     $workspaceItems = [
         [
@@ -17,6 +18,13 @@
             'active' => request()->routeIs('buku-kas.*'),
             'show' => $navUser->canAccessBukuKas(),
             'icon' => 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+        ],
+        [
+            'label' => 'Correspondence',
+            'href' => route('correspondence.index'),
+            'active' => request()->routeIs('correspondence.*'),
+            'show' => true,
+            'icon' => 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',
         ],
         [
             'label' => 'Task Management',
@@ -137,8 +145,8 @@
     <div class="border-t border-white/15 bg-slate-950/15 px-3.5 py-3 shrink-0">
         <div class="flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-9 h-9 rounded-full bg-white text-blue-700 text-xs font-extrabold flex items-center justify-center shrink-0 shadow-xs">
-                    {{ strtoupper(substr($navUser->name, 0, 1)) }}
+                <span class="w-9 h-9 rounded-full bg-white text-blue-700 {{ strlen($navAvatarLabel) > 2 ? 'text-[10px]' : 'text-xs' }} font-extrabold flex items-center justify-center shrink-0 shadow-xs">
+                    {{ $navAvatarLabel }}
                 </span>
                 <div class="min-w-0">
                     <p class="text-xs font-bold text-white truncate">{{ $navUser->name }}</p>
@@ -293,8 +301,8 @@
         <div class="pt-4 pb-3 border-t border-slate-200 bg-slate-50/50">
             <div class="px-4">
                 <div class="flex items-center gap-3">
-                    <span class="inline-flex items-center justify-center w-10 h-10 rounded-full haskon-avatar-blue text-sm font-bold shadow-xs">
-                        {{ strtoupper(substr($navUser->name, 0, 1)) }}
+                    <span class="inline-flex items-center justify-center w-10 h-10 rounded-full haskon-avatar-blue {{ strlen($navAvatarLabel) > 2 ? 'text-xs' : 'text-sm' }} font-extrabold shadow-xs">
+                        {{ $navAvatarLabel }}
                     </span>
                     <div class="min-w-0">
                         <div class="font-bold text-sm text-slate-900 truncate">{{ $navUser->name }}</div>
