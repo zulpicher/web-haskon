@@ -12,7 +12,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
 
-#[Fillable(['name', 'email', 'phone', 'role', 'is_active', 'password', 'email_verified_at'])]
+#[Fillable(['name', 'initials', 'email', 'phone', 'role', 'is_active', 'password', 'email_verified_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -63,6 +63,11 @@ class User extends Authenticatable
         return $this->hasMany(DailyReport::class, 'reviewed_by');
     }
 
+    public function correspondences(): HasMany
+    {
+        return $this->hasMany(Correspondence::class);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
@@ -83,6 +88,20 @@ class User extends Authenticatable
     public function canAccessBukuKas(): bool
     {
         return $this->isAdmin() || $this->isAccountant();
+    }
+
+    /**
+     * Normalisasi kode inisial surat ke huruf/angka kapital tanpa spasi (contoh: KD, AR, HRP).
+     */
+    public static function normalizeInitials(?string $initials): ?string
+    {
+        if ($initials === null) {
+            return null;
+        }
+
+        $cleaned = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', trim($initials)) ?? '');
+
+        return $cleaned !== '' ? $cleaned : null;
     }
 
     /**
@@ -140,6 +159,7 @@ class User extends Authenticatable
             || DB::table('task_user')->where('user_id', $this->id)->exists()
             || $this->taskComments()->exists()
             || $this->dailyReports()->exists()
-            || $this->reviewedDailyReports()->exists();
+            || $this->reviewedDailyReports()->exists()
+            || $this->correspondences()->exists();
     }
 }

@@ -6,7 +6,7 @@
                     User Management
                 </h2>
                 <p class="mt-0.5 text-sm font-medium text-slate-500">
-                    Manage employee accounts, WhatsApp numbers, group memberships, and access status.
+                    Manage employee accounts, correspondence initials, WhatsApp numbers, group memberships, and access status.
                 </p>
             </div>
 
@@ -34,6 +34,7 @@
             editForm: {
                 id: null,
                 name: '',
+                initials: '',
                 email: '',
                 phone: '',
                 role: 'user',
@@ -53,6 +54,7 @@
                 this.editForm = {
                     id: u.id,
                     name: u.name,
+                    initials: u.initials || '',
                     email: u.email,
                     phone: u.phone || '',
                     role: u.role,
@@ -108,7 +110,7 @@
                     <div class="haskon-card-hero p-5">
                         <p class="text-xs font-semibold uppercase tracking-wider text-blue-100">Total Accounts</p>
                         <p class="mt-2 text-3xl font-black text-white">{{ $summary['total'] }}</p>
-                        <p class="mt-1 text-xs text-blue-100/90">SSO & internal directory</p>
+                        <p class="mt-1 text-xs text-blue-100/90">Internal employee directory</p>
                     </div>
 
                     <div class="haskon-card p-5">
@@ -139,7 +141,7 @@
                                     type="text"
                                     name="search"
                                     value="{{ request('search') }}"
-                                    placeholder="Search name, email, or WhatsApp..."
+                                    placeholder="Search name, initials, email, or WhatsApp..."
                                     class="w-full rounded-xl border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
                                 >
                             </div>
@@ -205,18 +207,37 @@
                                                 + (int) $u->assigned_tasks_count
                                                 + (int) $u->task_comments_count
                                                 + (int) $u->daily_reports_count
-                                                + (int) $u->reviewed_reports_count;
+                                                + (int) $u->reviewed_reports_count
+                                                + (int) $u->correspondences_count;
                                             $cannotDelete = $isSelf || $historyCount > 0;
+                                            $avatarText = $u->initials ?: strtoupper(substr($u->name, 0, 1));
                                         @endphp
                                         <tr class="transition hover:bg-blue-50/30 {{ ! $u->is_active ? 'bg-slate-50/70 opacity-80' : '' }}">
                                             <td class="px-6 py-4">
                                                 <div class="flex items-center gap-3.5">
-                                                    <span class="w-10 h-10 rounded-full {{ $u->is_active ? 'haskon-avatar-blue' : 'bg-slate-300 text-slate-700' }} text-sm font-bold flex items-center justify-center flex-shrink-0">
-                                                        {{ strtoupper(substr($u->name, 0, 1)) }}
+                                                    <span class="w-10 h-10 rounded-full {{ $u->is_active ? 'haskon-avatar-blue' : 'bg-slate-300 text-slate-700' }} {{ strlen($avatarText) > 2 ? 'text-[11px]' : 'text-xs' }} font-extrabold flex items-center justify-center flex-shrink-0">
+                                                        {{ $avatarText }}
                                                     </span>
                                                     <div class="min-w-0">
-                                                        <div class="flex items-center gap-2">
+                                                        <div class="flex flex-wrap items-center gap-1.5">
                                                             <span class="text-sm font-bold text-slate-900">{{ $u->name }}</span>
+
+                                                            @if ($u->initials)
+                                                                <span
+                                                                    title="Correspondence Initials"
+                                                                    class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold uppercase bg-slate-100 text-slate-700 border border-slate-300/80"
+                                                                >
+                                                                    {{ $u->initials }}
+                                                                </span>
+                                                            @else
+                                                                <span
+                                                                    title="Set Staff Initials to enable Correspondence numbering"
+                                                                    class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/80"
+                                                                >
+                                                                    No Initials
+                                                                </span>
+                                                            @endif
+
                                                             @if ($isSelf)
                                                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200/80">You</span>
                                                             @endif
@@ -348,7 +369,7 @@
                 <div class="flex items-center justify-between border-b border-slate-200/80 bg-slate-50/60 px-6 py-4">
                     <div>
                         <h3 class="text-lg font-bold text-slate-900">New User Account</h3>
-                        <p class="mt-0.5 text-xs text-slate-500">Email will serve as the permanent SSO primary key and cannot be changed later.</p>
+                        <p class="mt-0.5 text-xs text-slate-500">Email serves as the permanent account ID and cannot be changed later.</p>
                     </div>
                     <button type="button" @click="closeModal()" class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-200/60 hover:text-slate-700 cursor-pointer">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -358,25 +379,33 @@
                 <form method="POST" action="{{ route('admin.users.store') }}" class="p-6 space-y-4 overflow-y-auto max-h-[78vh]">
                     @csrf
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="sm:col-span-2">
                             <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">Full Name</label>
-                            <input type="text" name="name" value="{{ old('name') }}" required placeholder="e.g. Budi Santoso" class="w-full rounded-xl border-slate-300 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
+                            <input type="text" name="name" value="{{ old('name') }}" required placeholder="e.g. Sukandar" class="w-full rounded-xl border-slate-300 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
                         </div>
 
                         <div>
-                            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">Email (Permanent ID)</label>
-                            <input type="email" name="email" value="{{ old('email') }}" required placeholder="budi@haskon.co.id" class="w-full rounded-xl border-slate-300 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
+                            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">Staff Initials</label>
+                            <input type="text" name="initials" value="{{ old('initials') }}" maxlength="6" placeholder="e.g. KD, HRP" class="w-full rounded-xl border-slate-300 font-mono text-sm uppercase text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
+                            <p class="mt-1 text-[11px] text-slate-400">Used in letter Ref No.</p>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
+                            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">Email (Permanent ID)</label>
+                            <input type="email" name="email" value="{{ old('email') }}" required placeholder="sukandar@haskon.co.id" class="w-full rounded-xl border-slate-300 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
+                        </div>
+
+                        <div>
                             <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">WhatsApp Number</label>
                             <input type="text" name="phone" value="{{ old('phone') }}" placeholder="081234567890" class="w-full rounded-xl border-slate-300 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
                             <p class="mt-1 text-[11px] text-slate-400">Auto-normalized to 628xxx format.</p>
                         </div>
+                    </div>
 
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">System Role</label>
                             <select name="role" class="w-full rounded-xl border-slate-300 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
@@ -384,20 +413,20 @@
                                 <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Administrator</option>
                             </select>
                         </div>
-                    </div>
 
-                    <div>
-                        <div class="flex items-center justify-between mb-1.5">
-                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700">Initial Password</label>
-                            <button
-                                type="button"
-                                @click="addPassword = 'password123'"
-                                class="text-[11px] font-semibold text-blue-600 hover:text-blue-800 cursor-pointer"
-                            >
-                                Fill default (password123)
-                            </button>
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700">Initial Password</label>
+                                <button
+                                    type="button"
+                                    @click="addPassword = 'password123'"
+                                    class="text-[11px] font-semibold text-blue-600 hover:text-blue-800 cursor-pointer"
+                                >
+                                    Fill default
+                                </button>
+                            </div>
+                            <input type="text" name="password" x-model="addPassword" required minlength="6" placeholder="Minimum 6 characters" class="w-full rounded-xl border-slate-300 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
                         </div>
-                        <input type="text" name="password" x-model="addPassword" required minlength="6" placeholder="Minimum 6 characters" class="w-full rounded-xl border-slate-300 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
                     </div>
 
                     <div>
@@ -434,7 +463,7 @@
                 <div class="flex items-center justify-between border-b border-slate-200/80 bg-slate-50/60 px-6 py-4">
                     <div>
                         <h3 class="text-lg font-bold text-slate-900">Edit User Account</h3>
-                        <p class="mt-0.5 text-xs text-slate-500">Update personal details, WhatsApp number, group memberships, or reset password.</p>
+                        <p class="mt-0.5 text-xs text-slate-500">Update personal details, correspondence initials, WhatsApp number, group memberships, or reset password.</p>
                     </div>
                     <button type="button" @click="closeModal()" class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-200/60 hover:text-slate-700 cursor-pointer">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -445,16 +474,21 @@
                     @csrf
                     @method('PUT')
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">Email (Locked SSO Key)</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="sm:col-span-2">
+                            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">Email (Locked Primary ID)</label>
                             <input type="email" :value="editForm.email" readonly disabled class="w-full rounded-xl border-slate-200 bg-slate-100 text-sm text-slate-500 cursor-not-allowed">
                         </div>
 
                         <div>
-                            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">Full Name</label>
-                            <input type="text" name="name" x-model="editForm.name" required class="w-full rounded-xl border-slate-300 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
+                            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">Staff Initials</label>
+                            <input type="text" name="initials" x-model="editForm.initials" maxlength="6" placeholder="e.g. KD, AR" class="w-full rounded-xl border-slate-300 font-mono text-sm uppercase text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
                         </div>
+                    </div>
+
+                    <div>
+                        <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700">Full Name</label>
+                        <input type="text" name="name" x-model="editForm.name" required class="w-full rounded-xl border-slate-300 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">

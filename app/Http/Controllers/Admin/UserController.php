@@ -23,6 +23,7 @@ class UserController extends Controller
 
             $query->where(function (Builder $q) use ($search, $normalizedPhoneSearch) {
                 $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('initials', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%")
                     ->orWhere('phone', 'like', "%{$search}%");
 
@@ -65,6 +66,7 @@ class UserController extends Controller
                 'taskComments as task_comments_count',
                 'dailyReports as daily_reports_count',
                 'reviewedDailyReports as reviewed_reports_count',
+                'correspondences as correspondences_count',
             ])
             ->orderByDesc('is_active')
             ->orderByRaw("CASE WHEN role = 'admin' THEN 0 ELSE 1 END")
@@ -80,12 +82,14 @@ class UserController extends Controller
                 + (int) $u->assigned_tasks_count
                 + (int) $u->task_comments_count
                 + (int) $u->daily_reports_count
-                + (int) $u->reviewed_reports_count;
+                + (int) $u->reviewed_reports_count
+                + (int) $u->correspondences_count;
 
             return [
                 $u->id => [
                     'id' => $u->id,
                     'name' => $u->name,
+                    'initials' => $u->initials ?? '',
                     'email' => $u->email,
                     'phone' => $u->phone ?? '',
                     'role' => $u->role,
@@ -114,12 +118,19 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $request->merge([
+            'initials' => User::normalizeInitials($request->input('initials')),
             'email' => strtolower(trim((string) $request->input('email'))),
             'phone' => User::normalizePhone($request->input('phone')),
         ]);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'initials' => [
+                'nullable',
+                'string',
+                'regex:/^[A-Z0-9]{2,6}$/',
+                Rule::unique('users', 'initials'),
+            ],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')],
             'phone' => ['nullable', 'string', 'regex:/^62[0-9]{8,15}$/', Rule::unique('users', 'phone')],
             'role' => ['required', 'in:admin,user'],
@@ -127,6 +138,8 @@ class UserController extends Controller
             'groups' => ['nullable', 'array'],
             'groups.*' => ['integer', 'exists:groups,id'],
         ], [
+            'initials.regex' => 'Staff Initials must be 2–6 letters or numbers without spaces (e.g. AR, KD, HRP).',
+            'initials.unique' => 'These Staff Initials are already assigned to another user.',
             'phone.regex' => 'Invalid WhatsApp number format. Use 08xxxxxxxxxx or 628xxxxxxxxxx.',
             'phone.unique' => 'This WhatsApp number is already registered to another user.',
         ]);
@@ -134,6 +147,7 @@ class UserController extends Controller
         DB::transaction(function () use ($validated) {
             $newUser = User::create([
                 'name' => trim($validated['name']),
+                'initials' => $validated['initials'] ?? null,
                 'email' => $validated['email'],
                 'phone' => $validated['phone'] ?? null,
                 'role' => $validated['role'],
@@ -157,6 +171,7 @@ class UserController extends Controller
         $isSelf = (int) $user->id === (int) $request->user()->id;
 
         $request->merge([
+            'initials' => User::normalizeInitials($request->input('initials')),
             'phone' => User::normalizePhone($request->input('phone')),
             'role' => $isSelf ? 'admin' : $request->input('role'),
             'is_active' => $isSelf ? true : $request->boolean('is_active'),
@@ -164,6 +179,12 @@ class UserController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'initials' => [
+                'nullable',
+                'string',
+                'regex:/^[A-Z0-9]{2,6}$/',
+                Rule::unique('users', 'initials')->ignore($user->id),
+            ],
             'phone' => [
                 'nullable',
                 'string',
@@ -176,14 +197,17 @@ class UserController extends Controller
             'groups' => ['nullable', 'array'],
             'groups.*' => ['integer', 'exists:groups,id'],
         ], [
+            'initials.regex' => 'Staff Initials must be 2–6 letters or numbers without spaces (e.g. AR, KD, HRP).',
+            'initials.unique' => 'These Staff Initials are already assigned to another user.',
             'phone.regex' => 'Invalid WhatsApp number format. Use 08xxxxxxxxxx or 628xxxxxxxxxx.',
             'phone.unique' => 'This WhatsApp number is already registered to another user.',
         ]);
 
         DB::transaction(function () use ($user, $validated) {
-            // Email sengaja tidak pernah disentuh agar primary identity SSO tetap terkunci
+            // Email tetap dikunci sebagai primary identity akun
             $payload = [
                 'name' => trim($validated['name']),
+                'initials' => $validated['initials'] ?? null,
                 'phone' => $validated['phone'] ?? null,
                 'role' => $validated['role'],
                 'is_active' => (bool) $validated['is_active'],
@@ -240,7 +264,7 @@ class UserController extends Controller
             return redirect()
                 ->back()
                 ->withErrors([
-                    'user' => "Cannot permanently delete \"{$user->name}\" because this account has operational records (Cash Book, Tasks, or Daily Reports). Set the account to Inactive instead.",
+                    'user' => "Cannot permanently delete \"{$user->name}\" because this account has operational records (Cash Book, Tasks, Daily Reports, or Correspondence). Set the account to Inactive instead.",
                 ]);
         }
 
