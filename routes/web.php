@@ -107,3 +107,5 @@ require __DIR__.'/auth.php';
 Route::get('/test-speed', function () {
     return 'Laravel OK';
 });
+
+require __DIR__.'/correspondence.php';
